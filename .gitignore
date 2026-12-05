@@ -1,2 +1,5 @@
 __pycache__/
 *.png
+!og.png
+node_modules/
+package*.json

@@ -45,6 +45,8 @@ python3 tests/e2e6.py && LB_LANG=en python3 tests/e2e6.py
 
 Chỉ số cơ bản được nhúng sẵn trong `src/3c_universe.js` (nguồn: stockanalysis.com). Giá cập nhật hằng ngày và lịch sử nến được tác vụ hẹn giờ ghi vào cơ sở dữ liệu của bản trên Claude, rồi đẩy một bản sao lên nhánh `data` của repo này (nhánh chỉ giữ một commit, bị ghi đè mỗi ngày). Bản GitHub Pages đọc nhánh đó qua `raw.githubusercontent.com`; nếu không đọc được thì dùng dữ liệu nhúng.
 
+Tác vụ đẩy bằng `pipeline/push_data.sh OUT_DIR`: kiểm tra JSON, đẩy đè, so commit trên GitHub rồi in `GITHUB_OK …` hoặc `GITHUB_FAIL <bước>`. Nếu giá trên trang cũ hơn 5 ngày, phần Thị trường hiện cảnh báo đỏ thay vì chỉ ghi ngày phiên.
+
 ## SEO
 
 `index.html` có mô tả, Open Graph (`og.png`), JSON-LD `WebApplication`; kèm `robots.txt`, `sitemap.xml`, `llms.txt`.

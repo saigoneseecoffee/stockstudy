@@ -50,8 +50,11 @@ function sparkSVG(src,w,h){
 function feedTimeText(){
   const m=LIVE.meta; const vn=latestDate('VN'), us=latestDate('US');
   const f=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'—';
-  return `Phiên VN ${f(vn)} · Mỹ ${f(us)}${m&&m.upd?' · cập nhật '+esc(new Date(m.upd).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})):''}`;
+  return `Phiên VN ${f(vn)} · Mỹ ${f(us)}${m&&m.upd?' · cập nhật '+esc(new Date(m.upd).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).replace(/-/g,'/')):''}`;
 }
+/* giá cũ hơn 5 ngày (ví dụ bản sao GitHub chưa được cập nhật): cảnh báo rõ thay vì chỉ ghi ngày */
+function staleDays(){ const d=[latestDate('VN'),latestDate('US')].filter(Boolean).sort().pop(); if(!d) return 0; return Math.floor((Date.now()-Date.parse(d+'T12:00:00Z'))/864e5); }
+function staleNote(){ const n=staleDays(); if(n<=5) return ''; return `<p class="stale-note" role="status">Giá đã cũ ${n} ngày: dữ liệu mới chưa được đẩy lên. Điểm và tín hiệu đang tính trên giá phiên cuối có trong dữ liệu.</p>`; }
 /* ---------- dựng bản ghi giá từ ảnh chụp + lịch sử ---------- */
 function stockHid(s){ return s? s.m+'.'+(s.tk||s.t) : null; }
 function mergeBars(bars,dates,cl){
@@ -121,7 +124,7 @@ function marketPanelHTML(){
   const tot=br.up+br.dn+br.eq||1;
   let capUp=0,capAll=0; fresh.forEach(s=>{ const c=capUSD(s)||0; capAll+=c; if(LIVE.q[s.t].pct>0) capUp+=c; });
   return `<section class="panel live-panel" aria-labelledby="h-live">
-    <div class="sec-h" style="margin:0 0 10px"><div><h2 id="h-live" style="font-size:18px">Thị trường</h2><p>${feedTimeText()}</p></div><button class="btn sm" id="liveInfo">Nguồn giá</button></div>
+    <div class="sec-h" style="margin:0 0 10px"><div><h2 id="h-live" style="font-size:18px">Thị trường</h2><p>${feedTimeText()}</p>${staleNote()}</div><button class="btn sm" id="liveInfo">Nguồn giá</button></div>
     ${idx.length?`<div class="idx-row">${idx.map(t=>{ const q=LIVE.q[t]; return `<div class="idx"><span class="mut">${esc(IDX_NAME[t]||t)}</span><b>${fmtLivePx(q)}</b><span class="lpx ${boardClass(q)}">${isNum(q.chg)?(q.chg>0?'+':'')+fmt(q.chg,2)+' · ':''}${pctTxt(q)}</span>${sparkSVG(q.hist||[],96,26)}</div>`; }).join('')}</div>`:''}
     <div class="breadth" role="img" aria-label="Độ rộng thị trường"><i style="width:${br.up/tot*100}%;background:var(--up)"></i><i style="width:${br.eq/tot*100}%;background:var(--ref)"></i><i style="width:${br.dn/tot*100}%;background:var(--dn)"></i></div>
     <p class="note" style="margin-top:4px">${br.up} mã tăng${br.ceil?` (${br.ceil} trần)`:''} · ${br.eq} đứng giá · ${br.dn} mã giảm${br.floor?` (${br.floor} sàn)`:''} trong ${fresh.length} mã có giá phiên mới nhất${capAll?` · ${fmt(capUp/capAll*100,0)}% vốn hóa đi lên`:''}</p>
