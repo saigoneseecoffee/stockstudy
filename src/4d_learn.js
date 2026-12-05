@@ -231,7 +231,7 @@ RENDER.learn=function(){
 };
 function openLesson(id){
   const l=LESSONS.find(x=>x.id===id); if(!l) return;
-  const idx=LESSONS.indexOf(l); const next=LESSONS[(idx+1)%LESSONS.length];
+  const idx=LESSONS.indexOf(l); const seq=typeof mkOK==='function'? LESSONS.filter(x=>x===l||mkOK(x)) : LESSONS; const next=seq[(seq.indexOf(l)+1)%seq.length];
   const html=`<div class="lesson">
     <p class="note">${typeof lessonCrumb==='function'?lessonCrumb(l):esc(l.g)+' · Bài '+(idx+1)+'/'+LESSONS.length}</p>
     <div class="vis">${l.vis()}</div>

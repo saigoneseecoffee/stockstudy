@@ -152,7 +152,7 @@ NEW_BASIC.forEach(l=>{ l.g='Nền tảng'; LESSONS.push(l); });
 const LV_OF={}; LEVELS.forEach((L,i)=>L.ids.forEach(id=>LV_OF[id]=i+1));
 LESSONS.forEach(l=>{ l.lv=LV_OF[l.id]||8; if(!LV_OF[l.id]) LEVELS[7].ids.push(l.id); });
 LESSONS.sort((a,b)=>a.lv-b.lv||LEVELS[a.lv-1].ids.indexOf(a.id)-LEVELS[b.lv-1].ids.indexOf(b.id));
-function lessonCrumb(l){ const L=LEVELS[l.lv-1]; const ids=L.ids; return `Cấp ${l.lv} · ${esc(L.n)} · Bài ${ids.indexOf(l.id)+1}/${ids.length}`; }
+function lessonCrumb(l){ const L=LEVELS[l.lv-1]; let ids=lvIds(l.lv-1); if(!ids.includes(l.id)) ids=L.ids; return `Cấp ${l.lv} · ${esc(L.n)} · Bài ${ids.indexOf(l.id)+1}/${ids.length}`; }
 
 /* ---------- câu hỏi theo cấp ---------- */
 const QLV=[6,4,7,5,3,6,2,2,5,1,8,3,7,7,2,8,3,5,2,6,9,9,9,9,9,9,9,9,9,9,9,6,5,5,2,9,9,9];
@@ -187,9 +187,9 @@ FUT_QUIZ.forEach(q=>{ q.lv=LV_OF[q.lid]||9; QUIZ.push(q); });
 
 /* ---------- tiến độ ---------- */
 function lvState(i){
-  const L=LEVELS[i]; const done=L.ids.filter(id=>S.learned.includes(id)).length;
-  const passed=(store.lvPass||{})[i+1]; const qn=QUIZ.filter(q=>q.lv===i+1).length;
-  return {done,tot:L.ids.length,passed:!!passed,best:passed||0,qn,complete:!!passed||done===L.ids.length};
+  const ids=lvIds(i); const done=ids.filter(id=>S.learned.includes(id)).length;
+  const passed=(store.lvPass||{})[i+1]; const qn=lvQuizPool(i+1).length;
+  return {done,tot:ids.length,passed:!!passed,best:passed||0,qn,complete:!!passed||done===ids.length};
 }
 function currentLevel(){ for(let i=0;i<LEVELS.length;i++){ if(!lvState(i).complete) return i+1; } return 10; }
 
@@ -212,24 +212,25 @@ function ladderSVG(cur,open){
   }
   return `<svg class="chart ladder" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lộ trình 10 cấp độ, bạn đang ở cấp ${cur}">${g}</svg>`;
 }
-function lcardHTML(l){ return `<button class="lcard" data-lesson="${l.id}"><span class="th">${l.vis()}${S.learned.includes(l.id)?'<span class="done" aria-label="Đã học"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>':''}</span><span class="tx"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></span></button>`; }
+function lcardHTML(l){ return `<button class="lcard" data-lesson="${l.id}"><span class="th">${l.vis()}${S.learned.includes(l.id)?'<span class="done" aria-label="Đã học"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>':''}</span><span class="tx"><b>${esc(l.t)} ${mkBadge(l)}</b><span>${esc(l.d)}</span></span></button>`; }
 
 RENDER.learn=function(){
   const el=$('#v-learn'); const cur=currentLevel(); if(!S.lvOpen) S.lvOpen=cur;
   const open=S.lvOpen, L=LEVELS[open-1], st=lvState(open-1);
-  const doneAll=S.learned.filter(id=>LESSONS.some(l=>l.id===id)).length;
+  const visL=LESSONS.filter(mkOK); const doneAll=S.learned.filter(id=>visL.some(l=>l.id===id)).length;
   const leit=store.leit||{}; const boxes=[0,0,0,0,0]; QUIZ.forEach((_,i)=>{ boxes[clamp((leit[i]||1)-1,0,4)]++; });
-  const lessons=L.ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean);
-  el.innerHTML=`<div class="sec-h" style="margin:0"><div><h2>Học thuật đầu tư</h2><p>10 cấp độ · ${LESSONS.length} bài có infographic · ${QUIZ.length} câu hỏi · cấp 1 cho người chưa biết gì</p></div></div>
+  const lessons=lvIds(open-1).map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); const visQ=QUIZ.filter(mkOK).length;
+  el.innerHTML=`<div class="sec-h" style="margin:0"><div><h2>Học thuật đầu tư</h2><p>10 cấp độ · ${visL.length} bài có infographic · ${visQ} câu hỏi · cấp 1 cho người chưa biết gì</p></div></div>
+  <div class="lmk-row">${learnMkSeg()}<p class="note">${learnMkNote()}</p></div>
   <section class="panel lv-hero">
-    <div class="lv-hero-top"><div><span class="mut" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">Bạn đang ở</span><b>Cấp ${cur} · ${esc(LEVELS[cur-1].n)}</b><span class="note">${doneAll}/${LESSONS.length} bài đã học · ${Object.keys(store.lvPass||{}).length}/10 bài kiểm tra cấp đã vượt</span></div>
+    <div class="lv-hero-top"><div><span class="mut" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">Bạn đang ở</span><b>Cấp ${cur} · ${esc(LEVELS[cur-1].n)}</b><span class="note">${doneAll}/${visL.length} bài đã học · ${Object.keys(store.lvPass||{}).length}/10 bài kiểm tra cấp đã vượt</span></div>
       <button class="btn pri" data-lvgo="${cur}">${S.lvOpen===cur?'Học tiếp':'Về cấp '+cur}</button></div>
     ${ladderSVG(cur,open)}
     <p class="note">Chạm một bậc để mở cấp đó. Bậc tô vàng: đã học hết bài hoặc vượt bài kiểm tra cấp (đạt 4/5). Lá cờ: cấp nên học tiếp.</p>
   </section>
   <section class="panel lv-detail" id="lvDetail" aria-labelledby="lvTitle">
     <div class="lv-head"><span class="lv-num" style="background:${TIER_COL[L.tier]}">${open}</span><div><span class="mut" style="font-size:12px;font-weight:700;color:${TIER_COL[L.tier]}">${esc(L.tier.toUpperCase())}</span><h2 id="lvTitle">${esc(L.n)}</h2><p class="note" style="margin:0">${esc(L.d)}</p></div></div>
-    <div class="lv-goal"><b>Sau cấp này bạn sẽ</b><ul>${L.goal.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="lv-goal"><b>Sau cấp này bạn sẽ</b><ul>${lvGoal(L).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     <div class="lv-prog"><div class="progress"><i style="width:${st.tot?st.done/st.tot*100:0}%"></i></div><span>${st.done}/${st.tot} bài${st.passed?` · đã vượt kiểm tra (${st.best}/5)`:''}</span></div>
     <div class="learn-grid">${lessons.map(lcardHTML).join('')}</div>
     ${L.extra==='cdl'?'<div class="row-btns" style="margin-top:12px"><button class="btn" data-lesson="cdl-library">Thư viện 34 mẫu nến Nhật</button><button class="btn" id="goCpat">15 mô hình giá kinh điển</button></div>':''}
@@ -249,6 +250,7 @@ RENDER.learn=function(){
   $$('[data-lvgo]',el).forEach(b=>b.onclick=()=>{ S.lvOpen=+b.dataset.lvgo; RENDER.learn(); const d=$('#lvDetail'); if(d) d.scrollIntoView({block:'start',behavior:REDUCED()?'auto':'smooth'}); });
   $$('.ladder [data-lv]',el).forEach(g=>g.addEventListener('click',()=>{ S.lvOpen=+g.dataset.lv; RENDER.learn(); }));
   $('#lvQuiz').onclick=()=>startLevelQuiz(open);
+  $$('[data-lmk]',el).forEach(b=>b.onclick=()=>setMarket(b.dataset.lmk));
   $('#startQuiz').onclick=startQuiz;
   const gc=$('#goCpat'); if(gc) gc.onclick=()=>{ const c=$('#cpatLib'); if(c) c.scrollIntoView({block:'start'}); };
   appendLibs();
@@ -256,10 +258,10 @@ RENDER.learn=function(){
 };
 /* ôn tập chung chỉ lấy câu của các cấp đã mở (≤ cấp hiện tại + 1) */
 const _pickBase=pickQuestions;
-pickQuestions=function(n){ const cap=Math.min(10,currentLevel()+1); const pool=QUIZ.map((q,i)=>i).filter(i=>(QUIZ[i].lv||10)<=cap); if(pool.length<n) return _pickBase(n);
+pickQuestions=function(n){ const cap=Math.min(10,currentLevel()+1); const pool=QUIZ.map((q,i)=>i).filter(i=>(QUIZ[i].lv||10)<=cap&&mkOK(QUIZ[i])); if(pool.length<n) return _pickBase(n);
   const leit=store.leit||{}; const w=pool.map(i=>({i,r:Math.random()/(leit[i]||1)})); w.sort((a,b)=>b.r-a.r); return w.slice(0,n).map(x=>x.i); };
 function startLevelQuiz(lv){
-  const pool=QUIZ.map((q,i)=>i).filter(i=>QUIZ[i].lv===lv);
+  const pool=lvQuizPool(lv);
   const qs=shuffle(pool).slice(0,5); const st={k:0,score:0,qs};
   const render=()=>{
     if(st.k>=st.qs.length){
@@ -292,7 +294,7 @@ function startLevelQuiz(lv){
 /* nút “Bài tiếp” trong bài học: sang cấp kế tiếp khi hết cấp */
 const _openLessonLv=openLesson;
 openLesson=function(id){ _openLessonLv(id); const l=LESSONS.find(x=>x.id===id); if(!l) return;
-  const ids=LEVELS[l.lv-1].ids; const last=ids.indexOf(l.id)===ids.length-1; const nb=$('#lNext');
+  const ids=lvIds(l.lv-1); const last=ids.indexOf(l.id)===ids.length-1; const nb=$('#lNext');
   if(nb&&last){ nb.textContent=l.lv<10?`Kiểm tra cấp ${l.lv}`:'Kiểm tra cấp 10'; nb.onclick=()=>startLevelQuiz(l.lv); }
   if(S.view==='learn') S.lvOpen=l.lv; };
 

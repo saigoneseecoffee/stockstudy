@@ -310,6 +310,9 @@ input[type=range]::-moz-range-thumb{width:18px; height:18px; border-radius:50%; 
 .lcard .th svg{width:100%; height:100%}
 .lcard .th .done{position:absolute; top:8px; right:8px; width:20px; height:20px; border-radius:50%; background:var(--up); display:grid; place-items:center}
 .lcard .tx{padding:10px 12px 12px}
+.lcard .tx .mk{font-size:9.5px; margin-left:2px; vertical-align:1px}
+.lmk-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 2px}
+.lmk-row .note{margin:0; flex:1 1 200px}
 .lcard b{font-family:var(--f-disp); font-size:15px; display:block; line-height:1.25}
 .lcard .tx{color:var(--fg)}
 .lcard .tx>span{font-size:12px; color:var(--mut); display:block; margin-top:3px; line-height:1.35}
@@ -2455,7 +2458,7 @@ RENDER.learn=function(){
 };
 function openLesson(id){
   const l=LESSONS.find(x=>x.id===id); if(!l) return;
-  const idx=LESSONS.indexOf(l); const next=LESSONS[(idx+1)%LESSONS.length];
+  const idx=LESSONS.indexOf(l); const seq=typeof mkOK==='function'? LESSONS.filter(x=>x===l||mkOK(x)) : LESSONS; const next=seq[(seq.indexOf(l)+1)%seq.length];
   const html=`<div class="lesson">
     <p class="note">${typeof lessonCrumb==='function'?lessonCrumb(l):esc(l.g)+' · Bài '+(idx+1)+'/'+LESSONS.length}</p>
     <div class="vis">${l.vis()}</div>
@@ -4657,7 +4660,7 @@ NEW_BASIC.forEach(l=>{ l.g='Nền tảng'; LESSONS.push(l); });
 const LV_OF={}; LEVELS.forEach((L,i)=>L.ids.forEach(id=>LV_OF[id]=i+1));
 LESSONS.forEach(l=>{ l.lv=LV_OF[l.id]||8; if(!LV_OF[l.id]) LEVELS[7].ids.push(l.id); });
 LESSONS.sort((a,b)=>a.lv-b.lv||LEVELS[a.lv-1].ids.indexOf(a.id)-LEVELS[b.lv-1].ids.indexOf(b.id));
-function lessonCrumb(l){ const L=LEVELS[l.lv-1]; const ids=L.ids; return `Cấp ${l.lv} · ${esc(L.n)} · Bài ${ids.indexOf(l.id)+1}/${ids.length}`; }
+function lessonCrumb(l){ const L=LEVELS[l.lv-1]; let ids=lvIds(l.lv-1); if(!ids.includes(l.id)) ids=L.ids; return `Cấp ${l.lv} · ${esc(L.n)} · Bài ${ids.indexOf(l.id)+1}/${ids.length}`; }
 
 /* ---------- câu hỏi theo cấp ---------- */
 const QLV=[6,4,7,5,3,6,2,2,5,1,8,3,7,7,2,8,3,5,2,6,9,9,9,9,9,9,9,9,9,9,9,6,5,5,2,9,9,9];
@@ -4692,9 +4695,9 @@ FUT_QUIZ.forEach(q=>{ q.lv=LV_OF[q.lid]||9; QUIZ.push(q); });
 
 /* ---------- tiến độ ---------- */
 function lvState(i){
-  const L=LEVELS[i]; const done=L.ids.filter(id=>S.learned.includes(id)).length;
-  const passed=(store.lvPass||{})[i+1]; const qn=QUIZ.filter(q=>q.lv===i+1).length;
-  return {done,tot:L.ids.length,passed:!!passed,best:passed||0,qn,complete:!!passed||done===L.ids.length};
+  const ids=lvIds(i); const done=ids.filter(id=>S.learned.includes(id)).length;
+  const passed=(store.lvPass||{})[i+1]; const qn=lvQuizPool(i+1).length;
+  return {done,tot:ids.length,passed:!!passed,best:passed||0,qn,complete:!!passed||done===ids.length};
 }
 function currentLevel(){ for(let i=0;i<LEVELS.length;i++){ if(!lvState(i).complete) return i+1; } return 10; }
 
@@ -4717,24 +4720,25 @@ function ladderSVG(cur,open){
   }
   return `<svg class="chart ladder" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lộ trình 10 cấp độ, bạn đang ở cấp ${cur}">${g}</svg>`;
 }
-function lcardHTML(l){ return `<button class="lcard" data-lesson="${l.id}"><span class="th">${l.vis()}${S.learned.includes(l.id)?'<span class="done" aria-label="Đã học"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>':''}</span><span class="tx"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></span></button>`; }
+function lcardHTML(l){ return `<button class="lcard" data-lesson="${l.id}"><span class="th">${l.vis()}${S.learned.includes(l.id)?'<span class="done" aria-label="Đã học"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>':''}</span><span class="tx"><b>${esc(l.t)} ${mkBadge(l)}</b><span>${esc(l.d)}</span></span></button>`; }
 
 RENDER.learn=function(){
   const el=$('#v-learn'); const cur=currentLevel(); if(!S.lvOpen) S.lvOpen=cur;
   const open=S.lvOpen, L=LEVELS[open-1], st=lvState(open-1);
-  const doneAll=S.learned.filter(id=>LESSONS.some(l=>l.id===id)).length;
+  const visL=LESSONS.filter(mkOK); const doneAll=S.learned.filter(id=>visL.some(l=>l.id===id)).length;
   const leit=store.leit||{}; const boxes=[0,0,0,0,0]; QUIZ.forEach((_,i)=>{ boxes[clamp((leit[i]||1)-1,0,4)]++; });
-  const lessons=L.ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean);
-  el.innerHTML=`<div class="sec-h" style="margin:0"><div><h2>Học thuật đầu tư</h2><p>10 cấp độ · ${LESSONS.length} bài có infographic · ${QUIZ.length} câu hỏi · cấp 1 cho người chưa biết gì</p></div></div>
+  const lessons=lvIds(open-1).map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); const visQ=QUIZ.filter(mkOK).length;
+  el.innerHTML=`<div class="sec-h" style="margin:0"><div><h2>Học thuật đầu tư</h2><p>10 cấp độ · ${visL.length} bài có infographic · ${visQ} câu hỏi · cấp 1 cho người chưa biết gì</p></div></div>
+  <div class="lmk-row">${learnMkSeg()}<p class="note">${learnMkNote()}</p></div>
   <section class="panel lv-hero">
-    <div class="lv-hero-top"><div><span class="mut" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">Bạn đang ở</span><b>Cấp ${cur} · ${esc(LEVELS[cur-1].n)}</b><span class="note">${doneAll}/${LESSONS.length} bài đã học · ${Object.keys(store.lvPass||{}).length}/10 bài kiểm tra cấp đã vượt</span></div>
+    <div class="lv-hero-top"><div><span class="mut" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">Bạn đang ở</span><b>Cấp ${cur} · ${esc(LEVELS[cur-1].n)}</b><span class="note">${doneAll}/${visL.length} bài đã học · ${Object.keys(store.lvPass||{}).length}/10 bài kiểm tra cấp đã vượt</span></div>
       <button class="btn pri" data-lvgo="${cur}">${S.lvOpen===cur?'Học tiếp':'Về cấp '+cur}</button></div>
     ${ladderSVG(cur,open)}
     <p class="note">Chạm một bậc để mở cấp đó. Bậc tô vàng: đã học hết bài hoặc vượt bài kiểm tra cấp (đạt 4/5). Lá cờ: cấp nên học tiếp.</p>
   </section>
   <section class="panel lv-detail" id="lvDetail" aria-labelledby="lvTitle">
     <div class="lv-head"><span class="lv-num" style="background:${TIER_COL[L.tier]}">${open}</span><div><span class="mut" style="font-size:12px;font-weight:700;color:${TIER_COL[L.tier]}">${esc(L.tier.toUpperCase())}</span><h2 id="lvTitle">${esc(L.n)}</h2><p class="note" style="margin:0">${esc(L.d)}</p></div></div>
-    <div class="lv-goal"><b>Sau cấp này bạn sẽ</b><ul>${L.goal.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="lv-goal"><b>Sau cấp này bạn sẽ</b><ul>${lvGoal(L).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     <div class="lv-prog"><div class="progress"><i style="width:${st.tot?st.done/st.tot*100:0}%"></i></div><span>${st.done}/${st.tot} bài${st.passed?` · đã vượt kiểm tra (${st.best}/5)`:''}</span></div>
     <div class="learn-grid">${lessons.map(lcardHTML).join('')}</div>
     ${L.extra==='cdl'?'<div class="row-btns" style="margin-top:12px"><button class="btn" data-lesson="cdl-library">Thư viện 34 mẫu nến Nhật</button><button class="btn" id="goCpat">15 mô hình giá kinh điển</button></div>':''}
@@ -4754,6 +4758,7 @@ RENDER.learn=function(){
   $$('[data-lvgo]',el).forEach(b=>b.onclick=()=>{ S.lvOpen=+b.dataset.lvgo; RENDER.learn(); const d=$('#lvDetail'); if(d) d.scrollIntoView({block:'start',behavior:REDUCED()?'auto':'smooth'}); });
   $$('.ladder [data-lv]',el).forEach(g=>g.addEventListener('click',()=>{ S.lvOpen=+g.dataset.lv; RENDER.learn(); }));
   $('#lvQuiz').onclick=()=>startLevelQuiz(open);
+  $$('[data-lmk]',el).forEach(b=>b.onclick=()=>setMarket(b.dataset.lmk));
   $('#startQuiz').onclick=startQuiz;
   const gc=$('#goCpat'); if(gc) gc.onclick=()=>{ const c=$('#cpatLib'); if(c) c.scrollIntoView({block:'start'}); };
   appendLibs();
@@ -4761,10 +4766,10 @@ RENDER.learn=function(){
 };
 /* ôn tập chung chỉ lấy câu của các cấp đã mở (≤ cấp hiện tại + 1) */
 const _pickBase=pickQuestions;
-pickQuestions=function(n){ const cap=Math.min(10,currentLevel()+1); const pool=QUIZ.map((q,i)=>i).filter(i=>(QUIZ[i].lv||10)<=cap); if(pool.length<n) return _pickBase(n);
+pickQuestions=function(n){ const cap=Math.min(10,currentLevel()+1); const pool=QUIZ.map((q,i)=>i).filter(i=>(QUIZ[i].lv||10)<=cap&&mkOK(QUIZ[i])); if(pool.length<n) return _pickBase(n);
   const leit=store.leit||{}; const w=pool.map(i=>({i,r:Math.random()/(leit[i]||1)})); w.sort((a,b)=>b.r-a.r); return w.slice(0,n).map(x=>x.i); };
 function startLevelQuiz(lv){
-  const pool=QUIZ.map((q,i)=>i).filter(i=>QUIZ[i].lv===lv);
+  const pool=lvQuizPool(lv);
   const qs=shuffle(pool).slice(0,5); const st={k:0,score:0,qs};
   const render=()=>{
     if(st.k>=st.qs.length){
@@ -4797,7 +4802,7 @@ function startLevelQuiz(lv){
 /* nút “Bài tiếp” trong bài học: sang cấp kế tiếp khi hết cấp */
 const _openLessonLv=openLesson;
 openLesson=function(id){ _openLessonLv(id); const l=LESSONS.find(x=>x.id===id); if(!l) return;
-  const ids=LEVELS[l.lv-1].ids; const last=ids.indexOf(l.id)===ids.length-1; const nb=$('#lNext');
+  const ids=lvIds(l.lv-1); const last=ids.indexOf(l.id)===ids.length-1; const nb=$('#lNext');
   if(nb&&last){ nb.textContent=l.lv<10?`Kiểm tra cấp ${l.lv}`:'Kiểm tra cấp 10'; nb.onclick=()=>startLevelQuiz(l.lv); }
   if(S.view==='learn') S.lvOpen=l.lv; };
 
@@ -4850,6 +4855,200 @@ openLesson=function(id){
     $$('[data-lpreset]',box).forEach(b=>b.onclick=()=>{ S.preset=b.dataset.lpreset; S.scrMode='stock'; S.filters.sort='score'; S.listN=60; saveState(); computeAll(); closeSheet(); setView('screen'); toast('Đã áp dụng bộ trọng số '+(PRESETS[S.preset]?PRESETS[S.preset].n:'')); });
   }
 };
+/* ============================================================
+   HỌC THEO THỊ TRƯỜNG — tách bài Việt Nam và Mỹ
+   Bài có mk:'VN' hoặc mk:'US' chỉ hiện khi chọn thị trường đó (nút Mỹ / VN / Cả hai ở thanh trên).
+   Bài không có mk là kiến thức chung (BCTC, định giá, phân tích kỹ thuật…) và hiện ở cả hai.
+   Các bài gốc từng trộn hai thị trường được giữ làm bản Việt Nam (MK_VN_OVR thay nội dung trộn),
+   phần Mỹ chuyển sang bài mới có hậu tố -us (MK_NEW). Số liệu kiểm tra lại tháng 12/2026.
+   ============================================================ */
+const MK_C={VN:'var(--vn)',US:'var(--us)'};
+const mkSteps=(steps,l1,l2)=>{ let g=''; steps.forEach((s,i)=>{ const x=6+i*48; g+=`<rect x="${x}" y="30" width="42" height="50" rx="7" style="fill:var(--s1);stroke:${i===2?'var(--gold)':'var(--line2)'}" stroke-width="${i===2?1.6:1}"/><circle cx="${x+21}" cy="30" r="8" style="fill:var(--gold)"/>`+T(x+21,33,String(i+1),'text-anchor="middle" style="font-size:8.5px;font-weight:800;fill:var(--gold-ink)"')+T(x+21,52,s[0],'text-anchor="middle" style="font-size:6.8px;font-weight:800"')+T(x+21,62,s[1]||'','text-anchor="middle" style="font-size:6.8px;font-weight:800"')+T(x+21,74,s[2]||'','text-anchor="middle" style="font-size:5.4px;fill:var(--mut)"'); if(i<steps.length-1) g+=`<path d="M${x+43} 55 L${x+47} 55" style="stroke:var(--mut)" stroke-width="1.2"/>`; });
+  return g+T(100,100,l1,'text-anchor="middle" '+TB)+T(100,112,l2,'text-anchor="middle" '+TS); };
+const mkCard=(title,col,rows,foot)=>{ let g=`<rect x="16" y="8" width="168" height="${22+rows.length*14}" rx="9" style="fill:var(--s1);stroke:${col}" stroke-width="1.5"/>`+T(100,24,title,`text-anchor="middle" style="font-size:9.5px;font-weight:800;fill:${col}"`);
+  rows.forEach((r,i)=>{ g+=T(26,40+i*14,r[0],'style="font-size:6.8px;fill:var(--mut)"')+T(174,40+i*14,r[1],'text-anchor="end" style="font-size:7.4px;font-weight:700"'); });
+  return g+(foot?T(100,118,foot,'text-anchor="middle" style="font-size:6.5px;fill:var(--mut)"'):''); };
+const mkTimeline=(title,h0,h1,segs,ticks,foot)=>{ const X=h=>12+(h-h0)/(h1-h0)*176; let g=T(100,22,title,'text-anchor="middle" '+TB)+`<rect x="12" y="44" width="176" height="20" rx="4" style="fill:var(--s2);stroke:var(--line2)"/>`;
+  segs.forEach(s=>{ g+=`<rect x="${X(s[0])}" y="44" width="${X(s[1])-X(s[0])}" height="20" rx="3" style="fill:${s[2]};fill-opacity:${s[4]||.85}"/>`+(s[3]?T((X(s[0])+X(s[1]))/2,57,s[3],'text-anchor="middle" style="font-size:6px;font-weight:700;fill:#fff"'):''); });
+  ticks.forEach(t=>{ g+=T(X(t[0]),76,t[1],'text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'); });
+  return g+T(100,100,foot[0],'text-anchor="middle" style="font-size:7px;font-weight:700"')+T(100,112,foot[1]||'','text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'); };
+
+/* ---------- bản Việt Nam của các bài gốc (thay phần trộn hai thị trường) ---------- */
+const MK_VN_OVR={
+ 'l1-start':{d:'Bốn bước từ con số 0 ở Việt Nam',
+  pts:['Mở tài khoản tại một công ty chứng khoán được Ủy ban Chứng khoán Nhà nước cấp phép. Phần lớn làm trực tuyến bằng căn cước công dân (eKYC) trong vài phút.','Nạp tiền vào tài khoản chứng khoán (tiền vẫn đứng tên bạn, gửi tại ngân hàng lưu ký).','Đặt lệnh: chọn mã, giá, số lượng. Người mới nên dùng lệnh giới hạn (LO) để biết chắc giá tối đa mình trả.','Lô chẵn 100 cổ phiếu; muốn mua 1–99 cổ phiếu thì đặt lô lẻ (khớp riêng, thanh khoản thấp hơn).','Thanh toán T+2: cổ phiếu mua hôm nay về tài khoản sau 2 ngày làm việc, khi đó mới bán được. Tính đến giữa 2026 chưa có giao dịch trong ngày (T+0) và bán khống.','Ghi nhật ký: vì sao mua, mục tiêu, điểm cắt lỗ. Đây là thói quen phân biệt nhà đầu tư với người đánh bạc.'],
+  src:'Luật Chứng khoán 2019; Thông tư 120/2020/TT-BTC; Quy chế giao dịch HOSE và cẩm nang hệ thống KRX của các công ty chứng khoán.'},
+ 'l2-board':{pts:['TC (tham chiếu) là giá đóng cửa phiên trước. Trần = TC + 7%, Sàn = TC − 7% trên HOSE (HNX ±10%, UPCoM ±15%), làm tròn theo bước giá. Cổ phiếu niêm yết HNX chuyển sang HOSE từ 28/12/2026.','“Giá mua 1, 2, 3” và khối lượng đi kèm là ba mức giá tốt nhất người mua đang chờ; “Giá bán 1, 2, 3” là ba mức người bán đang chờ.','Cột Khớp lệnh cho biết giá và khối lượng vừa giao dịch; Tổng khối lượng là lượng đã khớp từ đầu phiên.','Cột NN mua/bán cho biết khối ngoại đang mua hay bán ròng — nhiều người theo dõi như tín hiệu dòng tiền lớn.','Màu chỉ cho biết giá so với tham chiếu, không cho biết cổ phiếu tốt hay xấu.']},
+ 'l2-index':{t:'Chỉ số thị trường Việt Nam',d:'VN-Index, VN30 và các rổ chỉ số đo điều gì',
+  pts:['VN-Index gồm toàn bộ cổ phiếu trên HOSE, gốc 100 điểm ngày 28/7/2000. Mã càng lớn càng ảnh hưởng mạnh đến chỉ số.','VN30 gồm 30 mã lớn, thanh khoản cao, có giới hạn tỷ trọng; là tài sản cơ sở của hợp đồng tương lai VN30F.','HNX-Index đo các cổ phiếu niêm yết ở HNX. Từ 28/12/2026 toàn bộ cổ phiếu này chuyển sang HOSE — theo dõi thông báo của sở về cách các chỉ số được điều chỉnh.','Các rổ VNDiamond (mã gần hết room ngoại) và VNFinLead (tài chính) làm nền cho ETF nội như FUEVFVND, FUESSVFL.','Chỉ số tăng không có nghĩa phần lớn cổ phiếu tăng — hãy xem độ rộng thị trường (số mã tăng/giảm) ngay trên trang chủ của ứng dụng.'],
+  thr:[['VN-Index','Toàn sàn HOSE, gốc 100 điểm (2000)'],['VN30','30 mã lớn, nền của phái sinh VN30F'],['VNDiamond','Mã gần hết room ngoại, nền của ETF FUEVFVND']],
+  src:'HOSE, Bộ quy tắc xây dựng và quản lý chỉ số; VNX, lộ trình chuyển cổ phiếu HNX sang HOSE (2026).'},
+ 'l2-orders':{d:'LO, ATO, ATC, MP và lệnh điều kiện',
+  pts:['LO (giới hạn): bạn đặt giá tối đa muốn mua hoặc tối thiểu muốn bán. Không khớp thì lệnh chờ đến hết phiên.','ATO/ATC: tham gia phiên khớp định kỳ mở cửa (9:00–9:15) hoặc đóng cửa (14:30–14:45), được ưu tiên trước lệnh LO, khớp tại một giá chung. Trong hai phiên này không được hủy, sửa lệnh.','MP (lệnh thị trường, HOSE): khớp ngay với giá tốt nhất đang có; dễ bị khớp xấu khi thanh khoản mỏng.','Sàn không có lệnh dừng (stop). Nhiều công ty chứng khoán có lệnh điều kiện trên ứng dụng: lệnh nằm ở công ty và chỉ gửi vào sàn khi điều kiện giá xảy ra.','Lệnh điều kiện giúp tự động cắt lỗ nhưng có thể khớp xa giá đặt khi cổ phiếu giảm sàn hoặc thiếu người mua.'],
+  thr:[['Người mới','Dùng LO, đặt giá rõ ràng'],['Muốn chắc chắn khớp','ATO, ATC hoặc MP — chấp nhận giá thị trường'],['Cắt lỗ tự động','Lệnh điều kiện của công ty chứng khoán (không phải lệnh của sàn)']],
+  src:'Quy chế giao dịch HOSE; cẩm nang hệ thống KRX của các công ty chứng khoán (2025).'},
+ 'rules':{t:'Luật chơi sàn Việt Nam',d:'Biên độ, bước giá, thanh toán, lô, room ngoại',
+  vis:()=>sv(mkCard('VIỆT NAM',MK_C.VN,[['Thanh toán','T+2'],['Biên độ','±7% · ±10% · ±15%'],['Lô chẵn','100 cổ phiếu'],['Room ngoại','49% (ngân hàng 30%)'],['Giờ khớp lệnh','9:00–14:45']],'HNX chuyển sang HOSE từ 28/12/2026'),'Thẻ tóm tắt luật chơi sàn Việt Nam: T+2, biên độ 7, 10, 15%, lô 100, room ngoại'),
+  pts:['Thanh toán T+2: cổ phiếu mua về tài khoản sau 2 ngày làm việc. Tính đến giữa 2026 chưa có giao dịch trong ngày (T+0) và bán khống.','Bước giá trên HOSE: 10đ (< 10.000), 50đ (10.000–49.950), 100đ (≥ 50.000).','Lô chẵn 100 cổ phiếu; lô lẻ 1–99 cổ phiếu khớp riêng.','Từ 28/12/2026 toàn bộ cổ phiếu niêm yết HNX chuyển sang HOSE (phiên cuối ở HNX là 23/12); HNX giữ UPCoM, trái phiếu và phái sinh. Kiểm tra thông báo của sở về biên độ áp cho các mã chuyển sang.','HOSE dự kiến chia cổ phiếu thành Bảng chính (Prime Board) và Bảng tiêu chuẩn (Standard Board), công bố phân loại lần đầu cuối tháng 12/2026.','Giới hạn sở hữu nước ngoài (room): phổ biến 49%, ngân hàng 30% — mã hết room thường giao dịch với giá chênh cho nhà đầu tư ngoại.','Màu bảng điện: tím trần, xanh lam sàn, vàng tham chiếu, xanh lá tăng, đỏ giảm.'],
+  thr:[['HOSE','±7%, lô 100'],['HNX (đến 23/12/2026)','±10%, lô 100'],['UPCoM','±15%, lô 100']],
+  hook:'<b>Mẹo nhớ:</b> “7 – 10 – 15” cho ba sàn, “T+2” cho tiền và hàng.',
+  src:'Quy chế giao dịch HOSE/HNX; Thông tư 139/2025/TT-BTC về sắp xếp lại thị trường giao dịch cổ phiếu; VNX (10/2026).'},
+ 'hours':{t:'Giờ giao dịch Việt Nam',d:'Các phiên trong một ngày ở HOSE',
+  vis:()=>sv(mkTimeline('Một ngày giao dịch HOSE (giờ Việt Nam)',8.5,15.5,[[9,9.25,'var(--gold)'],[9.25,11.5,MK_C.VN,'Liên tục'],[13,14.5,MK_C.VN,'Liên tục'],[14.5,14.75,'var(--gold)'],[14.75,15,'var(--mut)','',.5]],[[9,'9:00'],[11.5,'11:30'],[13,'13:00'],[14.75,'14:45']],['Vàng: ATO và ATC · Xám: thỏa thuận đến 15:00','Giờ New York: 21:00–02:45 (đông) · 22:00–03:45 (hè)']),'Dòng thời gian một phiên HOSE: ATO, khớp liên tục sáng và chiều, ATC'),
+  f:'ATO 9:00–9:15 · Liên tục 9:15–11:30 và 13:00–14:30 · ATC 14:30–14:45',
+  pts:['ATO 9:00–9:15, khớp lệnh liên tục 9:15–11:30 và 13:00–14:30, ATC 14:30–14:45; sau đó giao dịch thỏa thuận đến 15:00.','Nghỉ trưa 11:30–13:00: lệnh đặt trong giờ nghỉ chờ vào phiên chiều.','Theo giờ New York, phiên Việt Nam rơi vào tối hôm trước: khoảng 21:00–02:45 khi Mỹ theo giờ mùa đông, 22:00–03:45 khi theo giờ mùa hè.','Phố Wall đóng cửa trước khi Việt Nam mở — diễn biến đêm qua ở Mỹ thường ảnh hưởng tâm lý phiên sáng.','Thị trường nghỉ theo lịch lễ Việt Nam; Tết Nguyên đán nghỉ nhiều ngày liền nên giữ cổ phiếu qua Tết là chịu rủi ro tin tức trong kỳ nghỉ.'],
+  thr:[['ATO/ATC','Phiên khớp định kỳ xác định giá mở/đóng cửa, không hủy/sửa lệnh'],['Thỏa thuận','Đến 15:00, dùng cho lô lớn']],
+  hook:'<b>Mẹo nhớ:</b> 9 giờ mở, 11 rưỡi nghỉ, 1 giờ chiều vào lại, 2 giờ 45 đóng.',src:'HOSE, quy chế giao dịch.'},
+ 'costs':{t:'Thuế, phí và chi phí ẩn ở Việt Nam',f:'Thuế 0,1% trên giá trị mỗi lệnh bán + 5% trên cổ tức tiền mặt + phí môi giới mỗi chiều',
+  pts:['Thuế thu nhập cá nhân 0,1% giá trị mỗi lệnh bán, kể cả khi lỗ. Luật Thuế TNCN 2025 (hiệu lực 1/7/2026) giữ cách tính này.','5% trên cổ tức tiền mặt, công ty chứng khoán khấu trừ trước khi trả vào tài khoản.','Theo luật mới, bán chứng chỉ quỹ mở đã giữ từ 2 năm trở lên được miễn thuế thu nhập cá nhân.','Phí môi giới thường 0,1–0,35% mỗi chiều, cộng phí lưu ký nhỏ hằng tháng.','Chênh lệch giá mua–bán và trượt giá là chi phí ẩn, lớn ở cổ phiếu thanh khoản thấp.','Phí 2%/năm trong 30 năm có thể lấy đi khoảng 40% tài sản cuối kỳ so với không phí.'],
+  src:'Luật Thuế thu nhập cá nhân số 109/2025/QH15 (hiệu lực 1/7/2026); Thông tư 111/2013/TT-BTC. Kiểm tra quy định hiện hành.'},
+ 'upgrade':{pts:['FTSE Russell nâng Việt Nam từ Cận biên lên Mới nổi thứ cấp, hiệu lực từ 21/9/2026. Cổ phiếu Việt Nam được đưa vào chỉ số FTSE theo 4 đợt đến tháng 9/2027 (10%, 20%, 35%, 35%).','MSCI vẫn xếp Việt Nam ở nhóm Cận biên và chưa đưa vào danh sách theo dõi trong kỳ đánh giá 6/2026; trở ngại lớn nhất là giới hạn sở hữu nước ngoài.','Nâng hạng mang lại dòng vốn thụ động từ quỹ ETF theo chỉ số và vốn chủ động từ quỹ mới nổi; hưởng lợi nhiều nhất là mã vốn hóa lớn, còn room.','Thị trường phát triển như Mỹ chiếm phần lớn chỉ số toàn cầu (MSCI ACWI) — đích đến dài hạn của quá trình nâng hạng.'],
+  src:'FTSE Russell Equity Country Classification (10/2025, 4/2026); MSCI Annual Market Classification Review (6/2026).'},
+ 'earnings':{t:'Mùa báo cáo và lịch sự kiện Việt Nam',
+  vis:()=>{ let g=T(100,20,'Hạn công bố BCTC ở Việt Nam','text-anchor="middle" '+TB); const rows=[['BCTC quý','20 ngày (công ty mẹ: 30)',.3],['BCTC bán niên soát xét','45 ngày',.5],['BCTC năm kiểm toán','90 ngày',1]];
+    rows.forEach((r,i)=>{ const y=36+i*24; g+=T(14,y,r[0],'style="font-size:7px;font-weight:700"')+`<rect x="14" y="${y+4}" width="172" height="8" rx="4" style="fill:var(--s2)"/><rect x="14" y="${y+4}" width="${172*r[2]}" height="8" rx="4" style="fill:${MK_C.VN}"/>`+T(186,y,r[1],'text-anchor="end" style="font-size:6.6px;fill:var(--mut)"'); });
+    return sv(g+T(100,116,'Tính từ ngày kết thúc kỳ báo cáo','text-anchor="middle" style="font-size:6.5px;fill:var(--mut)"'),'Hạn công bố báo cáo tài chính quý, bán niên và năm ở Việt Nam'); },
+  pts:['BCTC quý công bố trong 20 ngày sau quý (30 ngày nếu là công ty mẹ có BCTC hợp nhất); BCTC bán niên soát xét trong 45 ngày; BCTC năm kiểm toán trong 90 ngày.','Nhiều doanh nghiệp công bố dồn vào cuối hạn (khoảng ngày 20–30 của tháng 1, 4, 7, 10) nên giá hay biến động mạnh vào tuần cuối tháng.','Đại hội cổ đông thường niên diễn ra khoảng tháng 3–6: kế hoạch lợi nhuận, cổ tức và phát hành của năm.','Lịch vĩ mô: điều hành lãi suất và tỷ giá của NHNN, số liệu GDP và CPI hằng quý/tháng, kỳ cơ cấu ETF (VN30, VNDiamond, FTSE, VNM ETF) hằng quý.','Hợp đồng tương lai VN30F đáo hạn thứ Năm tuần thứ ba mỗi tháng.','“Mua tin đồn, bán sự thật”: giá thường đã phản ánh kỳ vọng trước ngày công bố.'],
+  src:'Thông tư 96/2020/TT-BTC (công bố thông tin); Bernard & Thomas (1989) về PEAD.'},
+ 'margin-trade':{d:'Đòn bẩy, tỷ lệ duy trì và call margin ở Việt Nam',
+  pts:['Tỷ lệ ký quỹ ban đầu tối thiểu 50% theo quy định của Ủy ban Chứng khoán; công ty chứng khoán đặt tỷ lệ duy trì (thường 30–40%) và tỷ lệ xử lý (call, bán giải chấp).','Chỉ mã trong danh mục được phép giao dịch ký quỹ mới vay được, mỗi công ty đặt tỷ lệ cho vay riêng cho từng mã.','Lãi vay tính theo ngày; giữ vị thế vay lâu thì lãi vay ăn dần lợi nhuận.','Vay 1:1 nghĩa là giá giảm 25% làm mất 50% vốn; giảm 50% là mất trắng.','Đợt giải chấp hàng loạt có thể khiến cổ phiếu giảm sàn nhiều phiên liên tiếp (ví dụ các đợt năm 2022).'],
+  src:'Thông tư 120/2020/TT-BTC; quy chế giao dịch ký quỹ của các công ty chứng khoán.'},
+ 'fut-hedge':{t:'VN30F và phòng hộ danh mục',d:'Đặc tả hợp đồng VN30F và cách tính số hợp đồng phòng hộ',
+  vis:()=>sv(mkCard('VN30F (HNX)',MK_C.VN,[['Hệ số nhân','100.000đ/điểm'],['Bước giá','0,1 điểm'],['Biên độ/phiên','±7%'],['Đáo hạn','Thứ Năm tuần 3'],['Ký quỹ tối thiểu','17% giá trị HĐ']],'Bán HĐ để bù lỗ danh mục khi thị trường giảm'),'Đặc tả hợp đồng tương lai VN30F'),
+  pts:['VN30F (HNX): tài sản cơ sở là chỉ số VN30, hệ số nhân 100.000đ/điểm, bước giá 0,1 điểm, biên độ ±7% mỗi phiên, thanh toán bằng tiền. Có 4 kỳ hạn: tháng hiện tại, tháng kế tiếp và tháng cuối của hai quý tiếp theo; đáo hạn thứ Năm tuần thứ ba của tháng.','Mở và đóng vị thế ngay trong phiên được, khác cổ phiếu cơ sở phải chờ hàng về T+2.','Phòng hộ: bán future để bù khoản lỗ của danh mục khi thị trường giảm mà không phải bán cổ phiếu (vẫn giữ cổ tức, không phát sinh thuế bán).','Ví dụ: danh mục 1 tỷ đồng, beta 1,1, VN30F ở 1.300 → 1.000.000.000 × 1,1 ÷ (1.300 × 100.000) ≈ 8,5 → bán 8–9 hợp đồng.','Phòng hộ chỉ bù phần rủi ro thị trường; nếu cổ phiếu của bạn giảm mạnh hơn chỉ số thì vẫn lỗ phần chênh lệch (rủi ro cơ sở). Khi thị trường tăng, lãi danh mục cũng bị khoản lỗ future bù trừ.'],
+  thr:[['1 HĐ VN30F ở 1.300 điểm','≈ 130 triệu đồng giá trị'],['Ký quỹ 17–22%','≈ 22–29 triệu đồng mỗi hợp đồng']],
+  src:'HNX, đặc tả hợp đồng tương lai chỉ số VN30; VSDC, quy chế ký quỹ; Hull, Options, Futures, and Other Derivatives, chương 3.'},
+ 'etf-basics':{pts:['ETF (quỹ hoán đổi danh mục) nắm một rổ cổ phiếu, trái phiếu hoặc hàng hóa và niêm yết trên sàn; bạn mua một chứng chỉ là sở hữu một phần cả rổ.','Cơ chế tạo lập/mua lại của các thành viên lập quỹ (authorized participants) giữ giá thị trường sát giá trị tài sản ròng (NAV); chênh lệch lớn thường chỉ ở quỹ ít thanh khoản hoặc tài sản ở thị trường đóng cửa.','Ba thông số đầu tiên cần xem: phí quản lý (expense ratio), quy mô tài sản (AUM) và thanh khoản/chênh lệch mua–bán. Quỹ quá nhỏ có rủi ro bị đóng.','ETF chỉ số thụ động có phí rất thấp; ETF chủ đề, chủ động và đòn bẩy phí cao hơn nhiều.','Bài tiếp theo trong cấp này đi vào ETF của từng thị trường: ETF Việt Nam trên HOSE và ETF Mỹ.']}
+};
+
+/* ---------- bài mới: phần Mỹ tách ra và bài ETF Việt Nam ---------- */
+const MK_NEW=[
+ {id:'l1-start-us',after:'l1-start',mk:'US',g:'Thị trường Mỹ',t:'Bắt đầu ở Mỹ: tài khoản và lệnh đầu tiên',d:'Mở tài khoản môi giới, mua từ một phần cổ phiếu',
+  vis:()=>sv(mkSteps([['Mở tài','khoản','môi giới FINRA'],['Nạp','tiền','chuyển ACH'],['Đặt','lệnh','limit · số lượng'],['Thanh','toán','sau T+1']],'Tiền mua = Giá × Số cổ phiếu','Hoa hồng thường $0 · mua được phần lẻ cổ phiếu'),'Bốn bước bắt đầu đầu tư cổ phiếu ở Mỹ'),
+  f:'Tiền cần có = Giá × Số cổ phiếu (có thể là phần lẻ) · Hoa hồng cổ phiếu và ETF thường $0 ở các công ty môi giới lớn',
+  pts:['Mở tài khoản tại công ty môi giới là thành viên FINRA và SIPC. Cư dân Mỹ cần SSN hoặc ITIN; người ở ngoài nước Mỹ dùng công ty môi giới quốc tế và khai mẫu W-8BEN.','Chọn loại tài khoản: tài khoản thường (chịu thuế hằng năm) hoặc tài khoản hưu trí ưu đãi thuế (IRA, Roth IRA, 401(k) qua chỗ làm); tài khoản tiền mặt (cash) hoặc ký quỹ (margin).','SIPC bảo vệ tài sản đến $500.000 (trong đó tiền mặt $250.000) khi công ty môi giới phá sản — không bảo vệ khi cổ phiếu giảm giá.','Không có lô bắt buộc: mua được từ 1 cổ phiếu, nhiều công ty cho mua phần lẻ (fractional) từ $1.','Đặt lệnh giới hạn (limit) để biết chắc giá tối đa. Giao dịch thanh toán T+1 và được mua bán trong ngày.','Ghi nhật ký: vì sao mua, mục tiêu, điểm cắt lỗ.'],
+  thr:[['Hoa hồng','$0 với cổ phiếu, ETF ở đa số công ty lớn'],['SIPC','Bảo vệ đến $500.000 khi công ty môi giới phá sản'],['Phần lẻ cổ phiếu','Mua từ $1 ở nhiều công ty']],
+  hook:'<b>Mẹo nhớ:</b> ở Mỹ rào cản không phải là tiền mà là sự kiên nhẫn — bắt đầu với một quỹ chỉ số và góp đều.',
+  src:'SEC Investor.gov, Opening a Brokerage Account; SIPC, What SIPC Protects; FINRA BrokerCheck.'},
+ {id:'l2-board-us',after:'l2-board',mk:'US',g:'Thị trường Mỹ',t:'Đọc bảng giá cổ phiếu Mỹ',d:'Bid, ask, spread, Level 2 và khối lượng',
+  vis:()=>{ let g=T(100,18,'Một dòng giá cổ phiếu Mỹ','text-anchor="middle" '+TB); const c=[['Bid','189,98','× 300','var(--up)'],['Ask','190,00','× 200','var(--dn)'],['Khớp','189,99','',MK_C.US],['KL','41,2 tr','1,3× TB','var(--mut)']];
+    c.forEach((x,i)=>{ const bx=10+i*46; g+=`<rect x="${bx}" y="28" width="42" height="40" rx="6" style="fill:var(--s1);stroke:var(--line2)"/>`+T(bx+21,39,x[0],'text-anchor="middle" style="font-size:6.6px;fill:var(--mut)"')+T(bx+21,52,x[1],`text-anchor="middle" style="font-size:8.5px;font-weight:800;fill:${x[3]}"`)+T(bx+21,62,x[2],'text-anchor="middle" style="font-size:6px;fill:var(--mut)"'); });
+    g+=`<path d="M31 72 L31 78 L77 78 L77 72" fill="none" style="stroke:var(--gold)" stroke-width="1.2"/>`+T(54,88,'Spread = 0,02 $','text-anchor="middle" style="font-size:7px;font-weight:700;fill:var(--gold)"');
+    return sv(g+T(100,104,'Không có trần, sàn hay tham chiếu','text-anchor="middle" '+TS)+T(100,115,'% thay đổi so với giá đóng cửa hôm qua (16:00 ET)','text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'),'Một dòng giá cổ phiếu Mỹ với bid, ask, spread và khối lượng'); },
+  f:'Spread = Ask − Bid · Giá giữa = (Bid + Ask) ÷ 2',
+  pts:['Bid là giá cao nhất người mua đang trả, Ask là giá thấp nhất người bán đang chào. Lệnh thị trường mua khớp ở Ask, lệnh bán khớp ở Bid.','Spread là chi phí ẩn: cổ phiếu lớn như AAPL thường chỉ 1 cent, cổ phiếu nhỏ ít giao dịch có thể chênh vài phần trăm.','Level 2 cho thấy nhiều mức giá chờ ở mỗi phía từ các sàn và nhà tạo lập thị trường. Giá hiển thị là giá tốt nhất toàn quốc (NBBO) gom từ hơn chục sàn giao dịch.','Không có giá trần, sàn hay tham chiếu cố định; % thay đổi tính so với giá đóng cửa phiên trước lúc 16:00 giờ New York.','Ứng dụng Mỹ dùng xanh lá cho tăng, đỏ cho giảm; không có màu tím hay xanh lam cho trần, sàn.','So khối lượng hôm nay với khối lượng trung bình (relative volume) để biết có tin hoặc dòng tiền lớn hay không.'],
+  thr:[['Spread ≤ 0,05%','Thanh khoản rất tốt'],['Spread > 1%','Dùng lệnh limit, tránh lệnh market'],['KL gấp 2–3 lần trung bình','Có tin hoặc dòng tiền lớn']],
+  hook:'<b>Mẹo nhớ:</b> Bid là giá bạn bán được, Ask là giá bạn phải trả.',
+  src:'SEC Investor.gov, Bid and Ask; SEC Regulation NMS (NBBO).'},
+ {id:'l2-index-us',after:'l2-index',mk:'US',g:'Thị trường Mỹ',t:'Chỉ số thị trường Mỹ',d:'S&P 500, Dow Jones, Nasdaq, Russell 2000 và VIX',
+  vis:()=>{ let g=T(100,18,'Bốn chỉ số hay gặp nhất','text-anchor="middle" '+TB); [['S&P 500','500 công ty lớn','theo vốn hóa'],['Dow Jones','30 công ty','theo giá'],['Nasdaq-100','100 công ty','phi tài chính'],['Russell 2000','2.000 công ty','vốn hóa nhỏ']].forEach((x,i)=>{ g+=BX(12+(i%2)*92,28+Math.floor(i/2)*42,84,36,MK_C.US,x[0],x[1],x[2],8); });
+    return sv(g+T(100,118,'VIX: biến động kỳ vọng 30 ngày của S&P 500','text-anchor="middle" style="font-size:6.6px;fill:var(--mut)"'),'Bốn chỉ số cổ phiếu Mỹ: S&P 500, Dow Jones, Nasdaq-100, Russell 2000'); },
+  f:'S&P 500: gia quyền vốn hóa tự do chuyển nhượng · Dow Jones: gia quyền theo giá cổ phiếu',
+  pts:['S&P 500 gồm khoảng 500 công ty lớn, gia quyền theo vốn hóa tự do chuyển nhượng, đại diện khoảng 80% vốn hóa thị trường Mỹ. Ủy ban chỉ số chọn mã theo quy mô, lợi nhuận và thanh khoản.','Dow Jones Industrial Average gồm 30 công ty, gia quyền theo giá: cổ phiếu giá cao ảnh hưởng nhiều hơn, bất kể công ty to hay nhỏ.','Nasdaq Composite gồm các cổ phiếu niêm yết trên Nasdaq, nghiêng về công nghệ; Nasdaq-100 là 100 công ty phi tài chính lớn nhất, nền của quỹ QQQ.','Russell 2000 đo khoảng 2.000 công ty nhỏ, nhạy với lãi suất và kinh tế trong nước hơn.','VIX đo biến động kỳ vọng 30 ngày của S&P 500, suy ra từ giá quyền chọn; VIX tăng vọt thường đi cùng thị trường giảm mạnh.','Vài công ty công nghệ rất lớn chiếm tỷ trọng cao trong S&P 500 — so với bản đồng tỷ trọng (quỹ RSP) để xem độ rộng thị trường.'],
+  thr:[['S&P 500','Chuẩn so sánh phổ biến nhất'],['Nasdaq-100','100 công ty phi tài chính lớn trên Nasdaq'],['Russell 2000','Công ty nhỏ'],['VIX trên 30','Thị trường căng thẳng']],
+  hook:'<b>Mẹo nhớ:</b> Dow là 30 mã tính theo giá, S&P là 500 mã tính theo vốn hóa — S&P là thước đo chuẩn hơn.',
+  src:'S&P Dow Jones Indices, S&P U.S. Indices Methodology; Nasdaq-100 Index Methodology; FTSE Russell, Russell US Indices; Cboe, VIX White Paper.'},
+ {id:'l2-orders-us',after:'l2-orders',mk:'US',g:'Thị trường Mỹ',t:'Các loại lệnh ở Mỹ',d:'Market, limit, stop, stop-limit, DAY và GTC',
+  vis:()=>{ let g=T(100,18,'Chắc khớp hay chắc giá?','text-anchor="middle" '+TB); [['Market','Chắc khớp','không chắc giá','var(--dn)'],['Limit','Chắc giá','có thể không khớp','var(--up)'],['Stop','Chạm giá → market','dùng cắt lỗ','var(--gold)'],['Stop-limit','Chạm giá → limit','có thể không khớp',MK_C.US]].forEach((x,i)=>{ g+=BX(12+(i%2)*92,28+Math.floor(i/2)*42,84,36,x[3],x[0],x[1],x[2],8); });
+    return sv(g+T(100,118,'Hiệu lực: DAY (hết phiên) hoặc GTC (đến khi hủy)','text-anchor="middle" style="font-size:6.6px;fill:var(--mut)"'),'Bốn loại lệnh ở Mỹ: market, limit, stop, stop-limit'); },
+  f:'Market = khớp ngay ở giá tốt nhất · Limit = chỉ khớp ở giá bạn đặt hoặc tốt hơn · Stop = thành lệnh market khi chạm giá kích hoạt',
+  pts:['Market: khớp gần như ngay, nhưng giá có thể xấu hơn giá vừa thấy khi thị trường chạy nhanh hoặc spread rộng.','Limit: kiểm soát giá nhưng có thể không khớp. Đây là lựa chọn mặc định an toàn, nhất là ngoài giờ chính và với cổ phiếu ít thanh khoản.','Stop (stop-loss): khi giá chạm mức kích hoạt, lệnh trở thành lệnh market — chắc khớp nhưng có thể khớp xa giá đặt khi giá mở cửa nhảy (gap).','Stop-limit: khi chạm mức kích hoạt thì trở thành lệnh limit — kiểm soát giá nhưng có thể không khớp khi giá rơi nhanh.','Trailing stop: mức kích hoạt tự dời theo giá cao nhất (theo $ hoặc %), dùng để giữ lãi.','Hiệu lực DAY hết phiên thì hủy; GTC giữ đến khi bạn hủy (mỗi công ty có giới hạn thời gian riêng). Lệnh ngoài giờ thường chỉ nhận limit.'],
+  thr:[['Người mới','Limit, hiệu lực DAY'],['Cắt lỗ','Stop hoặc stop-limit, hiểu rủi ro giá nhảy'],['Ngoài giờ','Chỉ limit, thanh khoản mỏng']],
+  hook:'<b>Mẹo nhớ:</b> market chắc khớp nhưng không chắc giá; limit chắc giá nhưng không chắc khớp.',
+  src:'SEC Investor.gov, Types of Orders; FINRA, Investor Insights: Stop Orders.'},
+ {id:'rules-us',after:'rules',mk:'US',g:'Thị trường Mỹ',t:'Luật chơi sàn Mỹ',d:'T+1, không biên độ, ngắt mạch, LULD, quy tắc giao dịch trong ngày mới',
+  vis:()=>sv(mkCard('MỸ',MK_C.US,[['Thanh toán','T+1'],['Biên độ ngày','Không có'],['Ngắt mạch','−7% · −13% · −20%'],['Lô','Từ 1 cổ phiếu, có phần lẻ'],['Phiên chính','9:30–16:00 ET']],'Bỏ quy tắc $25.000 giao dịch trong ngày từ 4/6/2026'),'Thẻ tóm tắt luật chơi sàn Mỹ: T+1, không biên độ, ngắt mạch 7, 13, 20%'),
+  f:'Ngắt mạch toàn thị trường khi S&P 500 giảm 7% · 13% · 20% so với giá đóng cửa hôm trước',
+  pts:['Thanh toán T+1 từ 28/5/2024; mua bán trong ngày được phép.','Không có biên độ trần, sàn theo ngày. Thay vào đó là ngắt mạch: S&P 500 giảm 7% hoặc 13% trước 15:25 thì toàn thị trường dừng 15 phút; giảm 20% thì dừng đến hết ngày.','LULD (Limit Up–Limit Down): mỗi mã có dải giá động quanh giá trung bình 5 phút gần nhất; giá chạm mép dải quá 15 giây thì mã đó tạm dừng 5 phút.','Quy tắc “pattern day trader” (từ 4 lệnh mua bán trong ngày trong 5 ngày thì cần $25.000) đã được thay bằng chuẩn ký quỹ trong ngày từ 4/6/2026; tài khoản margin vẫn cần tối thiểu $2.000.','Không có lô bắt buộc, bước giá thường là 1 cent với cổ phiếu từ $1 trở lên.','Không có room ngoại chung; chỉ vài ngành như hàng không, viễn thông, quốc phòng có hạn chế sở hữu nước ngoài riêng.'],
+  thr:[['Ngắt mạch cấp 1–2','S&P 500 −7% hoặc −13%: dừng 15 phút (trước 15:25)'],['Ngắt mạch cấp 3','−20%: dừng đến hết ngày'],['LULD','Dừng 5 phút riêng từng mã']],
+  hook:'<b>Mẹo nhớ:</b> “7 – 13 – 20” cho ngắt mạch, “T+1” cho thanh toán.',
+  src:'SEC Release 34-96930 (T+1); NYSE Rule 7.12 (circuit breakers); Limit Up–Limit Down Plan; FINRA Regulatory Notice 26-10 (2026).'},
+ {id:'hours-us',after:'hours',mk:'US',g:'Thị trường Mỹ',t:'Giờ giao dịch Mỹ',d:'Phiên chính, trước giờ, sau giờ và quy đổi giờ Việt Nam',
+  vis:()=>sv(mkTimeline('Một ngày giao dịch ở Mỹ (giờ New York)',4,20,[[4,9.5,MK_C.US,'Trước giờ',.35],[9.5,16,MK_C.US,'Phiên chính'],[16,20,MK_C.US,'Sau giờ',.35]],[[4,'4:00'],[9.5,'9:30'],[16,'16:00'],[20,'20:00']],['Phiên chính 9:30–16:00 ET','Giờ Việt Nam: 20:30–03:00 (hè) · 21:30–04:00 (đông)']),'Dòng thời gian một ngày giao dịch ở Mỹ: trước giờ, phiên chính, sau giờ'),
+  f:'Phiên chính 9:30–16:00 giờ New York · Trước giờ từ 4:00 · Sau giờ đến 20:00',
+  pts:['NYSE và Nasdaq mở phiên chính 9:30–16:00 giờ miền Đông (ET), thứ Hai đến thứ Sáu.','Phiên trước giờ (sớm nhất từ 4:00, tùy công ty môi giới) và sau giờ (16:00–20:00) có thanh khoản mỏng, spread rộng; nhiều công ty chỉ nhận lệnh limit.','Doanh nghiệp thường công bố kết quả kinh doanh trước 9:30 hoặc sau 16:00 nên giá hay nhảy mạnh ngoài giờ chính.','Quy đổi: 9:30–16:00 ET là 20:30–03:00 giờ Việt Nam khi Mỹ theo giờ mùa hè (giữa tháng 3 đến đầu tháng 11), 21:30–04:00 khi theo giờ mùa đông.','Sàn nghỉ các ngày lễ như Năm mới, Ngày Độc lập, Lễ Tạ ơn, Giáng sinh; một số ngày đóng cửa sớm lúc 13:00 (ngày sau Lễ Tạ ơn, đêm Giáng sinh).','Một số công ty môi giới có phiên qua đêm qua sàn thay thế; thanh khoản rất thấp.'],
+  thr:[['Trước giờ / sau giờ','Thanh khoản thấp, chỉ dùng limit'],['15:50–16:00','Lệnh đóng cửa dồn vào, khối lượng lớn nhất ngày']],
+  hook:'<b>Mẹo nhớ:</b> Mỹ mở 9 rưỡi sáng, đóng 4 giờ chiều giờ New York.',
+  src:'NYSE và Nasdaq, Trading Hours and Holidays.'},
+ {id:'costs-us',after:'costs',mk:'US',g:'Thị trường Mỹ',t:'Thuế và chi phí ở Mỹ',d:'Lãi vốn ngắn hạn, dài hạn, cổ tức và quy tắc wash sale',
+  vis:()=>{ let g=T(100,18,'Thuế liên bang trên lãi khi bán','text-anchor="middle" '+TB); g+=BX(14,30,80,46,'var(--dn)','Giữ ≤ 1 năm','Ngắn hạn','như thu nhập thường',8.5)+BX(106,30,80,46,'var(--up)','Giữ > 1 năm','Dài hạn','0% · 15% · 20%',8.5);
+    return sv(g+T(100,96,'Chỉ đánh thuế khi bán có lãi','text-anchor="middle" '+TS)+T(100,108,'Lỗ bù trừ lãi; lỗ dư trừ tối đa $3.000/năm vào thu nhập','text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'),'Thuế lãi vốn ngắn hạn và dài hạn ở Mỹ'); },
+  f:'Lãi vốn dài hạn (giữ trên 1 năm): 0% / 15% / 20% · Ngắn hạn: như thu nhập thường',
+  pts:['Thuế chỉ tính trên phần lãi khi bán, không thu trên giá trị bán như Việt Nam. Lỗ được bù trừ với lãi; lỗ ròng dư trừ vào thu nhập thường tối đa $3.000/năm, phần còn lại chuyển sang năm sau.','Giữ trên 1 năm: thuế lãi vốn dài hạn 0/15/20% tùy thu nhập; giữ từ 1 năm trở xuống: thuế như tiền lương. Thu nhập cao có thể chịu thêm 3,8% (NIIT).','Cổ tức đủ điều kiện (qualified) chịu mức thuế như lãi vốn dài hạn; cổ tức thường chịu thuế như thu nhập thường.','Wash sale: bán lỗ rồi mua lại cùng mã (hoặc chứng khoán gần như giống hệt) trong vòng 30 ngày trước hoặc sau thì khoản lỗ bị hoãn khấu trừ.','Trong tài khoản IRA, 401(k), lãi vốn và cổ tức không bị đánh thuế hằng năm (hoãn thuế, hoặc miễn thuế với Roth).','Hoa hồng thường $0 nhưng vẫn có phí nhỏ của SEC và FINRA khi bán, spread và phí quỹ (expense ratio). Thuế bang tính thêm tùy nơi ở.'],
+  thr:[['Giữ trên 1 năm','Thuế lãi vốn dài hạn 0/15/20%'],['Bán lỗ, mua lại trong 30 ngày','Wash sale: lỗ bị hoãn'],['Lỗ ròng','Trừ tối đa $3.000/năm vào thu nhập']],
+  hook:'<b>Mẹo nhớ:</b> ở Mỹ, thời gian nắm giữ là công cụ giảm thuế — qua mốc 1 năm, thuế thường giảm mạnh.',
+  src:'IRS Publication 550 (Investment Income and Expenses); IRS Topic 409 (Capital Gains and Losses). Thông tin học tập, không phải tư vấn thuế.'},
+ {id:'etf-vn',after:'etf-basics',mk:'VN',g:'ETF',t:'ETF Việt Nam',d:'ETF nội theo VN30, VNDiamond, VNFinLead và ETF ngoại mua cổ phiếu Việt Nam',
+  vis:()=>{ let g=T(100,18,'ETF nội trên HOSE','text-anchor="middle" '+TB); [['E1VFVN30','theo VN30'],['FUEVFVND','theo VNDiamond'],['FUESSVFL','theo VNFinLead']].forEach((x,i)=>{ g+=BX(8+i*64,30,58,36,MK_C.VN,x[0],x[1],'',7); });
+    return sv(g+T(100,88,'Giao dịch như cổ phiếu: lô 100, T+2','text-anchor="middle" '+TS)+T(100,102,'So giá với iNAV công bố trong phiên','text-anchor="middle" style="font-size:6.6px;fill:var(--mut)"'),'Ba ETF nội trên HOSE theo VN30, VNDiamond, VNFinLead'); },
+  f:'Chênh lệch giá = (Giá thị trường − iNAV) ÷ iNAV',
+  pts:['ETF nội niêm yết trên HOSE như E1VFVN30 (theo VN30), FUEVFVND (theo VNDiamond), FUESSVFL (theo VNFinLead) giao dịch như cổ phiếu: lô 100, thanh toán T+2.','Sở giao dịch công bố giá trị tài sản ròng tham chiếu (iNAV) trong phiên; giá ETF lệch xa iNAV là dấu hiệu thanh khoản kém hoặc cung cầu tạm thời.','So các quỹ bằng phí quản lý, sai lệch theo dõi so với chỉ số, quy mô tài sản và giá trị giao dịch trung bình mỗi ngày.','ETF ngoại như VanEck Vietnam (mã VNM, niêm yết ở Mỹ) mua bán cổ phiếu Việt Nam theo kỳ cơ cấu hằng quý — các mã trong rổ hay biến động mạnh vào ngày cơ cấu.','Sau khi FTSE nâng hạng (21/9/2026), các quỹ theo chỉ số thị trường mới nổi của FTSE cũng mua cổ phiếu Việt Nam theo từng đợt đến 9/2027.'],
+  thr:[['Giá lệch iNAV dưới 1%','Bình thường'],['Thanh khoản thấp','Dùng lệnh LO, tránh ATO/ATC với lượng lớn']],
+  hook:'<b>Mẹo nhớ:</b> ETF nội là “mua cả rổ VN30 bằng một mã”.',
+  src:'HOSE, danh sách và thông tin chứng chỉ quỹ ETF; bản cáo bạch các quỹ; FTSE Russell (2026).'},
+ {id:'earnings-us',after:'earnings',mk:'US',g:'Thị trường Mỹ',t:'Mùa báo cáo và lịch sự kiện Mỹ',d:'10-Q, 10-K, FOMC, CPI và ngày đáo hạn',
+  vis:()=>{ let g=T(100,18,'Mùa báo cáo quý ở Mỹ','text-anchor="middle" '+TB); const m=['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+    m.forEach((x,i)=>{ const on=[0,3,6,9].includes(i), half=[1,4,7,10].includes(i); g+=`<rect x="${10+i*15.2}" y="30" width="12" height="44" rx="3" style="fill:${on?MK_C.US:half?MK_C.US:'var(--s2)'};fill-opacity:${on?.9:half?.4:1}"/>`+T(16+i*15.2,84,x,'text-anchor="middle" style="font-size:6px;fill:var(--mut)"'); });
+    return sv(g+T(100,100,'Bắt đầu khoảng 2 tuần sau cuối quý','text-anchor="middle" '+TS)+T(100,112,'Công bố trước 9:30 hoặc sau 16:00 giờ New York','text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'),'Các tháng có mùa báo cáo quý ở Mỹ'); },
+  f:'Bất ngờ lợi nhuận = EPS thực tế − EPS dự báo đồng thuận · Giá phản ứng theo bất ngờ và hướng dẫn kỳ tới',
+  pts:['Mùa báo cáo bắt đầu khoảng 2 tuần sau cuối quý, mở màn bởi các ngân hàng lớn. Doanh nghiệp nộp báo cáo quý 10-Q trong 40–45 ngày và báo cáo năm 10-K trong 60–90 ngày tùy quy mô.','Kết quả thường công bố trước 9:30 hoặc sau 16:00 giờ New York, kèm cuộc gọi với nhà phân tích; hướng dẫn (guidance) cho kỳ tới thường quan trọng hơn kết quả quý vừa qua.','Thị trường so với EPS và doanh thu dự báo đồng thuận; vượt dự báo vẫn có thể giảm giá nếu hướng dẫn yếu.','Lịch vĩ mô: họp FOMC 8 lần/năm, CPI hằng tháng, báo cáo việc làm (thường thứ Sáu đầu tháng), GDP hằng quý.','Quyền chọn tháng đáo hạn thứ Sáu tuần thứ ba; tháng 3, 6, 9, 12 trùng đáo hạn hợp đồng tương lai chỉ số nên khối lượng rất lớn.','Sau công bố, giá có xu hướng trôi tiếp theo hướng bất ngờ vài tuần (PEAD).'],
+  thr:[['Biến động ngầm định trước ngày công bố','Cho biết thị trường đang chờ giá nhảy bao nhiêu'],['Hậu công bố (PEAD)','Giá có xu hướng tiếp tục trôi theo hướng bất ngờ vài tuần']],
+  hook:'<b>Mẹo nhớ:</b> ở Mỹ, câu “quý tới thế nào” thường làm giá chạy mạnh hơn câu “quý rồi thế nào”.',
+  src:'SEC, Form 10-Q và 10-K; Federal Reserve, FOMC calendar; Bernard & Thomas (1989) về PEAD.'},
+ {id:'margin-us',after:'margin-trade',mk:'US',g:'Thị trường Mỹ',t:'Tài khoản margin ở Mỹ',d:'Regulation T, tỷ lệ duy trì và chuẩn ký quỹ trong ngày mới',
+  vis:()=>{ const b=LESSONS.find(x=>x.id==='margin-trade'); return b? b.vis() : ''; },
+  f:'Tỷ lệ ký quỹ = (Giá trị chứng khoán − Nợ vay) ÷ Giá trị chứng khoán',
+  pts:['Regulation T: vay tối đa 50% giá trị mua ban đầu.','FINRA yêu cầu tỷ lệ duy trì tối thiểu 25%; nhiều công ty đặt 30–40%, cao hơn với cổ phiếu biến động mạnh. Xuống dưới mức này là nhận margin call; không nộp kịp thì bị bán.','Tài khoản margin cần tối thiểu $2.000 vốn.','Từ 4/6/2026, quy tắc “pattern day trader” và mức $25.000 bị bỏ, thay bằng chuẩn ký quỹ trong ngày tính theo rủi ro vị thế trong phiên.','Tài khoản margin cho phép bán khống (vay cổ phiếu để bán): giá tăng thì lỗ không giới hạn.','Lãi vay tính theo ngày và đổi theo lãi suất của Fed.','Vay 1:1 nghĩa là giá giảm 25% làm mất 50% vốn.'],
+  thr:[['Không vay','An toàn nhất'],['Tỷ lệ duy trì 25–40%','Ngưỡng nhận margin call'],['Bán khống','Lỗ không giới hạn']],
+  hook:'<b>Mẹo nhớ:</b> margin nhân đôi cả lãi lẫn lỗ, còn lãi vay thì chỉ chạy một chiều.',
+  src:'Federal Reserve Regulation T; FINRA Rule 4210 và Regulatory Notice 26-10 (2026).'},
+ {id:'fut-hedge-us',after:'fut-hedge',mk:'US',g:FUT_G,t:'E-mini S&P 500 và phòng hộ danh mục',d:'Đặc tả ES, MES và cách tính số hợp đồng',
+  vis:()=>sv(mkCard('E-mini S&P 500 (CME)',MK_C.US,[['Hệ số nhân ES','$50 × chỉ số'],['Bản Micro (MES)','$5 × chỉ số'],['Bước giá','0,25 điểm = $12,50'],['Đáo hạn','Tháng 3, 6, 9, 12'],['Giờ giao dịch','~23 giờ mỗi ngày']],'Bán HĐ để bù lỗ danh mục khi thị trường giảm'),'Đặc tả hợp đồng E-mini S&P 500'),
+  f:'Số HĐ phòng hộ = Giá trị danh mục × Beta ÷ (Giá future × Hệ số nhân)',
+  pts:['E-mini S&P 500 (CME, mã ES): $50 × chỉ số, bước giá 0,25 điểm = $12,50. Bản Micro (MES): $5 × chỉ số, phù hợp danh mục nhỏ.','Đáo hạn theo quý (tháng 3, 6, 9, 12) vào thứ Sáu tuần thứ ba; giao dịch gần như suốt ngày đêm từ tối Chủ nhật đến chiều thứ Sáu (giờ Mỹ).','Ký quỹ do CME và công ty môi giới đặt, thay đổi theo biến động thị trường.','Ví dụ: danh mục $300.000, beta 1,0, ES ở 6.000 → 300.000 ÷ (6.000 × 50) = 1 hợp đồng ES, hoặc 10 hợp đồng MES.','Phòng hộ không phải bán cổ phiếu nên không phát sinh thuế lãi vốn; lãi lỗ hợp đồng tương lai chỉ số chịu thuế theo quy tắc 60/40 (60% dài hạn, 40% ngắn hạn).','Rủi ro cơ sở vẫn còn: danh mục khác chỉ số thì khoản bù không khớp hoàn toàn.'],
+  thr:[['1 HĐ ES ở 6.000 điểm','≈ $300.000 giá trị'],['1 HĐ MES ở 6.000 điểm','≈ $30.000 giá trị']],
+  hook:'<b>Mẹo nhớ:</b> ES là $50 mỗi điểm, MES là $5 mỗi điểm.',
+  src:'CME Group, E-mini và Micro E-mini S&P 500 contract specs; IRS Section 1256; Hull, chương 3.'}
+];
+const MK_ONLY={VN:['opt-vn','upgrade','l2-board','l2-index','l2-orders','rules','hours','costs','earnings','margin-trade','fut-hedge','l1-start'],US:['etf-pick','etf-decay','etf-pairs']};
+const MK_TITLE={'etf-pick':'Chọn ETF Mỹ như chuyên gia','l1-start':'Bắt đầu ở Việt Nam: tài khoản và lệnh đầu tiên','l2-board':'Đọc bảng điện Việt Nam','l2-orders':'Các loại lệnh ở Việt Nam','margin-trade':'Giao dịch ký quỹ ở Việt Nam'};
+
+/* ---------- áp dụng ---------- */
+Object.keys(MK_VN_OVR).forEach(id=>{ const l=LESSONS.find(x=>x.id===id); if(l) Object.assign(l,MK_VN_OVR[id]); });
+Object.keys(MK_TITLE).forEach(id=>{ const l=LESSONS.find(x=>x.id===id); if(l) l.t=MK_TITLE[id]; });
+MK_NEW.forEach(n=>{ const li=LEVELS.findIndex(L=>L.ids.includes(n.after)); if(li<0) return; const ids=LEVELS[li].ids; ids.splice(ids.indexOf(n.after)+1,0,n.id); n.lv=li+1; LV_OF[n.id]=n.lv; LESSONS.push(n); });
+Object.keys(MK_ONLY).forEach(m=>MK_ONLY[m].forEach(id=>{ const l=LESSONS.find(x=>x.id===id); if(l) l.mk=m; }));
+LESSONS.sort((a,b)=>a.lv-b.lv||LEVELS[a.lv-1].ids.indexOf(a.id)-LEVELS[b.lv-1].ids.indexOf(b.id));
+LEVELS[1].goalBy={VN:['Đọc được từng cột trên bảng điện','Hiểu VN-Index, VN30 và các rổ chỉ số','Chọn đúng loại lệnh LO, ATO, ATC, MP','Nắm biên độ, giờ giao dịch, thuế phí, nâng hạng thị trường'],US:['Đọc bid, ask, spread và Level 2','Hiểu S&P 500, Dow Jones, Nasdaq, Russell 2000','Chọn đúng lệnh market, limit, stop, stop-limit','Nắm ngắt mạch, giờ giao dịch, thuế lãi vốn và wash sale']};
+
+/* câu hỏi chỉ đúng cho một thị trường (chỉ số theo thứ tự QUIZ, khớp với hộp Leitner đã lưu) */
+const MK_QIDX={VN:[6,7,18,34,51,52,104,105,106,107,122,127],US:[14,35,38,54,55,56,57,59]};
+Object.keys(MK_QIDX).forEach(m=>MK_QIDX[m].forEach(i=>{ if(QUIZ[i]) QUIZ[i].mk=m; }));
+[
+ {lv:1,mk:'VN',q:'Lô chẵn trên HOSE là bao nhiêu cổ phiếu?',a:['100','10','1.000','1'],c:0,e:'Lô chẵn 100 cổ phiếu; muốn mua 1–99 cổ phiếu thì đặt lô lẻ.'},
+ {lv:1,mk:'US',q:'Ở Mỹ, bạn có thể mua ít nhất bao nhiêu cổ phiếu?',a:['Một phần lẻ của 1 cổ phiếu ở nhiều công ty môi giới','100 cổ phiếu','10 cổ phiếu','Phải đủ $1.000'],c:0,e:'Không có lô bắt buộc; nhiều công ty cho mua phần lẻ cổ phiếu từ $1.'},
+ {lv:2,mk:'US',q:'Bid và Ask trên bảng giá Mỹ là gì?',a:['Giá cao nhất người mua trả và giá thấp nhất người bán chào','Giá mở cửa và giá đóng cửa','Giá trần và giá sàn','Giá mục tiêu của nhà phân tích'],c:0,e:'Lệnh market mua khớp ở Ask, bán khớp ở Bid; chênh lệch hai giá là spread.'},
+ {lv:2,mk:'US',q:'Ngắt mạch toàn thị trường Mỹ cấp 3 xảy ra khi S&P 500 giảm bao nhiêu?',a:['20%','7%','13%','10%'],c:0,e:'Cấp 3 (−20%) dừng giao dịch đến hết ngày; cấp 1 (−7%) và cấp 2 (−13%) dừng 15 phút nếu xảy ra trước 15:25.'},
+ {lv:2,mk:'US',q:'Lệnh stop khác lệnh stop-limit thế nào?',a:['Stop thành lệnh market khi chạm giá, stop-limit thành lệnh limit','Hai lệnh giống nhau','Stop chỉ dùng để mua','Stop-limit luôn khớp'],c:0,e:'Stop chắc khớp nhưng có thể trượt giá; stop-limit giữ giá nhưng có thể không khớp khi giá rơi nhanh.'},
+ {lv:2,mk:'US',q:'Phiên giao dịch chính của NYSE theo giờ New York là?',a:['9:30–16:00','9:00–14:45','8:00–17:00','10:00–15:00'],c:0,e:'Ngoài ra có phiên trước giờ (từ 4:00) và sau giờ (đến 20:00) với thanh khoản thấp.'},
+ {lv:2,mk:'US',q:'Ở Mỹ, lãi từ cổ phiếu giữ trên 1 năm chịu thuế liên bang thế nào?',a:['Thuế lãi vốn dài hạn 0%, 15% hoặc 20%','0,1% giá trị bán','Như tiền lương','Luôn miễn thuế'],c:0,e:'Giữ trên 1 năm được mức thuế lãi vốn dài hạn; giữ ngắn hơn thì chịu thuế như thu nhập thường.'},
+ {lv:2,mk:'US',q:'Quy tắc wash sale nghĩa là?',a:['Bán lỗ rồi mua lại cùng mã trong 30 ngày thì khoản lỗ bị hoãn khấu trừ','Phải giữ cổ phiếu ít nhất 30 ngày','Không được bán khống','Một loại phí chống rửa tiền'],c:0,e:'Cửa sổ là 30 ngày trước và sau ngày bán lỗ.'},
+ {lv:2,mk:'US',q:'Chỉ số Dow Jones Industrial Average được tính theo cách nào?',a:['Gia quyền theo giá cổ phiếu','Gia quyền vốn hóa','Đồng tỷ trọng','Gia quyền theo lợi nhuận'],c:0,e:'Cổ phiếu giá cao ảnh hưởng Dow nhiều hơn; S&P 500 gia quyền theo vốn hóa.'},
+ {lv:7,mk:'US',q:'Doanh nghiệp Mỹ nộp báo cáo quý lên SEC bằng mẫu nào?',a:['10-Q','10-K','8-K','S-1'],c:0,e:'10-Q là báo cáo quý, 10-K là báo cáo năm, 8-K báo sự kiện bất thường.'},
+ {lv:7,mk:'VN',q:'Doanh nghiệp niêm yết Việt Nam (không phải công ty mẹ) phải công bố BCTC quý trong bao lâu?',a:['20 ngày sau quý','90 ngày','5 ngày','45 ngày'],c:0,e:'Công ty mẹ có BCTC hợp nhất được 30 ngày; BCTC năm kiểm toán 90 ngày.'},
+ {lv:9,mk:'US',q:'Từ tháng 6/2026, quy tắc pattern day trader $25.000 ở Mỹ thay đổi thế nào?',a:['Bị bỏ, thay bằng chuẩn ký quỹ trong ngày','Tăng lên $50.000','Áp cho cả tài khoản tiền mặt','Không thay đổi'],c:0,e:'FINRA bỏ việc đếm lệnh trong ngày và mức $25.000 từ 4/6/2026; tài khoản margin vẫn cần tối thiểu $2.000.'},
+ {lv:10,mk:'US',q:'Một hợp đồng E-mini S&P 500 (ES) có hệ số nhân bao nhiêu?',a:['$50 × chỉ số','$5 × chỉ số','$100 × chỉ số','$250 × chỉ số'],c:0,e:'Bản Micro (MES) là $5 × chỉ số.'}
+].forEach(q=>QUIZ.push(q));
+
+/* ---------- lọc theo thị trường đang chọn ---------- */
+function learnMk(){ return S.market==='VN'||S.market==='US'? S.market : 'ALL'; }
+function mkOK(x){ const m=learnMk(); return m==='ALL'||!x||!x.mk||x.mk===m; }
+function lvIds(i){ return LEVELS[i].ids.filter(id=>mkOK(LESSONS.find(l=>l.id===id))); }
+function lvQuizPool(lv){ return QUIZ.map((q,i)=>i).filter(i=>QUIZ[i].lv===lv&&mkOK(QUIZ[i])); }
+function lvGoal(L){ const m=learnMk(); return L.goalBy&&L.goalBy[m]? L.goalBy[m] : L.goal; }
+function mkBadge(l){ return l&&l.mk? `<span class="mk ${l.mk}">${l.mk==='US'?'MỸ':'VN'}</span>` : ''; }
+function learnMkSeg(){ const m=learnMk(); return `<div class="seg lmk-seg" role="group" aria-label="Học theo thị trường">${[['VN','Việt Nam'],['US','Mỹ'],['ALL','Cả hai']].map(([k,n])=>`<button data-lmk="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div>`; }
+function learnMkNote(){ const m=learnMk(); return m==='ALL'? 'Đang hiện bài của cả hai thị trường; bài riêng có nhãn VN hoặc MỸ.' : `Đang hiện kiến thức chung và bài riêng cho thị trường ${m==='US'?'Mỹ':'Việt Nam'}.`; }
 /* ============================================================
    TÌM MÃ NHANH — một ô tìm cho cả cổ phiếu Mỹ, Việt Nam và ETF; mở từ nút kính lúp hoặc phím "/"
    ============================================================ */
@@ -6887,7 +7086,7 @@ RENDER.learn=function(){
 };
 function openLesson(id){
   const l=LESSONS.find(x=>x.id===id); if(!l) return;
-  const idx=LESSONS.indexOf(l); const next=LESSONS[(idx+1)%LESSONS.length];
+  const idx=LESSONS.indexOf(l); const seq=typeof mkOK==='function'? LESSONS.filter(x=>x===l||mkOK(x)) : LESSONS; const next=seq[(seq.indexOf(l)+1)%seq.length];
   const html=`<div class="lesson">
     <p class="note">${typeof lessonCrumb==='function'?lessonCrumb(l):esc(l.g)+' · Lesson '+(idx+1)+'/'+LESSONS.length}</p>
     <div class="vis">${l.vis()}</div>
@@ -9089,7 +9288,7 @@ NEW_BASIC.forEach(l=>{ l.g='Foundations'; LESSONS.push(l); });
 const LV_OF={}; LEVELS.forEach((L,i)=>L.ids.forEach(id=>LV_OF[id]=i+1));
 LESSONS.forEach(l=>{ l.lv=LV_OF[l.id]||8; if(!LV_OF[l.id]) LEVELS[7].ids.push(l.id); });
 LESSONS.sort((a,b)=>a.lv-b.lv||LEVELS[a.lv-1].ids.indexOf(a.id)-LEVELS[b.lv-1].ids.indexOf(b.id));
-function lessonCrumb(l){ const L=LEVELS[l.lv-1]; const ids=L.ids; return `Level ${l.lv} · ${esc(L.n)} · Lesson ${ids.indexOf(l.id)+1}/${ids.length}`; }
+function lessonCrumb(l){ const L=LEVELS[l.lv-1]; let ids=lvIds(l.lv-1); if(!ids.includes(l.id)) ids=L.ids; return `Level ${l.lv} · ${esc(L.n)} · Lesson ${ids.indexOf(l.id)+1}/${ids.length}`; }
 
 /* ---------- câu hỏi theo cấp ---------- */
 const QLV=[6,4,7,5,3,6,2,2,5,1,8,3,7,7,2,8,3,5,2,6,9,9,9,9,9,9,9,9,9,9,9,6,5,5,2,9,9,9];
@@ -9124,9 +9323,9 @@ FUT_QUIZ.forEach(q=>{ q.lv=LV_OF[q.lid]||9; QUIZ.push(q); });
 
 /* ---------- tiến độ ---------- */
 function lvState(i){
-  const L=LEVELS[i]; const done=L.ids.filter(id=>S.learned.includes(id)).length;
-  const passed=(store.lvPass||{})[i+1]; const qn=QUIZ.filter(q=>q.lv===i+1).length;
-  return {done,tot:L.ids.length,passed:!!passed,best:passed||0,qn,complete:!!passed||done===L.ids.length};
+  const ids=lvIds(i); const done=ids.filter(id=>S.learned.includes(id)).length;
+  const passed=(store.lvPass||{})[i+1]; const qn=lvQuizPool(i+1).length;
+  return {done,tot:ids.length,passed:!!passed,best:passed||0,qn,complete:!!passed||done===ids.length};
 }
 function currentLevel(){ for(let i=0;i<LEVELS.length;i++){ if(!lvState(i).complete) return i+1; } return 10; }
 
@@ -9149,24 +9348,25 @@ function ladderSVG(cur,open){
   }
   return `<svg class="chart ladder" viewBox="0 0 ${W} ${H}" role="img" aria-label="10-level roadmap, you are at level ${cur}">${g}</svg>`;
 }
-function lcardHTML(l){ return `<button class="lcard" data-lesson="${l.id}"><span class="th">${l.vis()}${S.learned.includes(l.id)?'<span class="done" aria-label="Learned"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>':''}</span><span class="tx"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></span></button>`; }
+function lcardHTML(l){ return `<button class="lcard" data-lesson="${l.id}"><span class="th">${l.vis()}${S.learned.includes(l.id)?'<span class="done" aria-label="Learned"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>':''}</span><span class="tx"><b>${esc(l.t)} ${mkBadge(l)}</b><span>${esc(l.d)}</span></span></button>`; }
 
 RENDER.learn=function(){
   const el=$('#v-learn'); const cur=currentLevel(); if(!S.lvOpen) S.lvOpen=cur;
   const open=S.lvOpen, L=LEVELS[open-1], st=lvState(open-1);
-  const doneAll=S.learned.filter(id=>LESSONS.some(l=>l.id===id)).length;
+  const visL=LESSONS.filter(mkOK); const doneAll=S.learned.filter(id=>visL.some(l=>l.id===id)).length;
   const leit=store.leit||{}; const boxes=[0,0,0,0,0]; QUIZ.forEach((_,i)=>{ boxes[clamp((leit[i]||1)-1,0,4)]++; });
-  const lessons=L.ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean);
-  el.innerHTML=`<div class="sec-h" style="margin:0"><div><h2>Investing academy</h2><p>10 levels · ${LESSONS.length} illustrated lessons · ${QUIZ.length} questions · level 1 is for complete beginners</p></div></div>
+  const lessons=lvIds(open-1).map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean); const visQ=QUIZ.filter(mkOK).length;
+  el.innerHTML=`<div class="sec-h" style="margin:0"><div><h2>Investing academy</h2><p>10 levels · ${visL.length} illustrated lessons · ${visQ} questions · level 1 is for complete beginners</p></div></div>
+  <div class="lmk-row">${learnMkSeg()}<p class="note">${learnMkNote()}</p></div>
   <section class="panel lv-hero">
-    <div class="lv-hero-top"><div><span class="mut" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">You are at</span><b>Level ${cur} · ${esc(LEVELS[cur-1].n)}</b><span class="note">${doneAll}/${LESSONS.length} lessons learned · ${Object.keys(store.lvPass||{}).length}/10 level tests passed</span></div>
+    <div class="lv-hero-top"><div><span class="mut" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">You are at</span><b>Level ${cur} · ${esc(LEVELS[cur-1].n)}</b><span class="note">${doneAll}/${visL.length} lessons learned · ${Object.keys(store.lvPass||{}).length}/10 level tests passed</span></div>
       <button class="btn pri" data-lvgo="${cur}">${S.lvOpen===cur?'Continue':'Back to level '+cur}</button></div>
     ${ladderSVG(cur,open)}
     <p class="note">Tap a step to open that level. Gold steps: every lesson learned or the level test passed (4/5). Flag: the level to study next.</p>
   </section>
   <section class="panel lv-detail" id="lvDetail" aria-labelledby="lvTitle">
     <div class="lv-head"><span class="lv-num" style="background:${TIER_COL[L.tier]}">${open}</span><div><span class="mut" style="font-size:12px;font-weight:700;color:${TIER_COL[L.tier]}">${esc(L.tier.toUpperCase())}</span><h2 id="lvTitle">${esc(L.n)}</h2><p class="note" style="margin:0">${esc(L.d)}</p></div></div>
-    <div class="lv-goal"><b>After this level you will</b><ul>${L.goal.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="lv-goal"><b>After this level you will</b><ul>${lvGoal(L).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     <div class="lv-prog"><div class="progress"><i style="width:${st.tot?st.done/st.tot*100:0}%"></i></div><span>${st.done}/${st.tot} lessons${st.passed?` · test passed (${st.best}/5)`:''}</span></div>
     <div class="learn-grid">${lessons.map(lcardHTML).join('')}</div>
     ${L.extra==='cdl'?'<div class="row-btns" style="margin-top:12px"><button class="btn" data-lesson="cdl-library">Library of 34 candlestick patterns</button><button class="btn" id="goCpat">15 classic chart patterns</button></div>':''}
@@ -9186,6 +9386,7 @@ RENDER.learn=function(){
   $$('[data-lvgo]',el).forEach(b=>b.onclick=()=>{ S.lvOpen=+b.dataset.lvgo; RENDER.learn(); const d=$('#lvDetail'); if(d) d.scrollIntoView({block:'start',behavior:REDUCED()?'auto':'smooth'}); });
   $$('.ladder [data-lv]',el).forEach(g=>g.addEventListener('click',()=>{ S.lvOpen=+g.dataset.lv; RENDER.learn(); }));
   $('#lvQuiz').onclick=()=>startLevelQuiz(open);
+  $$('[data-lmk]',el).forEach(b=>b.onclick=()=>setMarket(b.dataset.lmk));
   $('#startQuiz').onclick=startQuiz;
   const gc=$('#goCpat'); if(gc) gc.onclick=()=>{ const c=$('#cpatLib'); if(c) c.scrollIntoView({block:'start'}); };
   appendLibs();
@@ -9193,10 +9394,10 @@ RENDER.learn=function(){
 };
 /* ôn tập chung chỉ lấy câu của các cấp đã mở (≤ cấp hiện tại + 1) */
 const _pickBase=pickQuestions;
-pickQuestions=function(n){ const cap=Math.min(10,currentLevel()+1); const pool=QUIZ.map((q,i)=>i).filter(i=>(QUIZ[i].lv||10)<=cap); if(pool.length<n) return _pickBase(n);
+pickQuestions=function(n){ const cap=Math.min(10,currentLevel()+1); const pool=QUIZ.map((q,i)=>i).filter(i=>(QUIZ[i].lv||10)<=cap&&mkOK(QUIZ[i])); if(pool.length<n) return _pickBase(n);
   const leit=store.leit||{}; const w=pool.map(i=>({i,r:Math.random()/(leit[i]||1)})); w.sort((a,b)=>b.r-a.r); return w.slice(0,n).map(x=>x.i); };
 function startLevelQuiz(lv){
-  const pool=QUIZ.map((q,i)=>i).filter(i=>QUIZ[i].lv===lv);
+  const pool=lvQuizPool(lv);
   const qs=shuffle(pool).slice(0,5); const st={k:0,score:0,qs};
   const render=()=>{
     if(st.k>=st.qs.length){
@@ -9229,7 +9430,7 @@ function startLevelQuiz(lv){
 /* nút “Bài tiếp” trong bài học: sang cấp kế tiếp khi hết cấp */
 const _openLessonLv=openLesson;
 openLesson=function(id){ _openLessonLv(id); const l=LESSONS.find(x=>x.id===id); if(!l) return;
-  const ids=LEVELS[l.lv-1].ids; const last=ids.indexOf(l.id)===ids.length-1; const nb=$('#lNext');
+  const ids=lvIds(l.lv-1); const last=ids.indexOf(l.id)===ids.length-1; const nb=$('#lNext');
   if(nb&&last){ nb.textContent=l.lv<10?`Level ${l.lv} test`:'Level 10 test'; nb.onclick=()=>startLevelQuiz(l.lv); }
   if(S.view==='learn') S.lvOpen=l.lv; };
 
@@ -9282,6 +9483,200 @@ openLesson=function(id){
     $$('[data-lpreset]',box).forEach(b=>b.onclick=()=>{ S.preset=b.dataset.lpreset; S.scrMode='stock'; S.filters.sort='score'; S.listN=60; saveState(); computeAll(); closeSheet(); setView('screen'); toast('Applied weight set '+(PRESETS[S.preset]?PRESETS[S.preset].n:'')); });
   }
 };
+/* ============================================================
+   HỌC THEO THỊ TRƯỜNG — tách bài Việt Nam và Mỹ
+   Bài có mk:'VN' hoặc mk:'US' chỉ hiện khi chọn thị trường đó (nút Mỹ / VN / Cả hai ở thanh trên).
+   Bài không có mk là kiến thức chung (BCTC, định giá, phân tích kỹ thuật…) và hiện ở cả hai.
+   Các bài gốc từng trộn hai thị trường được giữ làm bản Việt Nam (MK_VN_OVR thay nội dung trộn),
+   phần Mỹ chuyển sang bài mới có hậu tố -us (MK_NEW). Số liệu kiểm tra lại tháng 12/2026.
+   ============================================================ */
+const MK_C={VN:'var(--vn)',US:'var(--us)'};
+const mkSteps=(steps,l1,l2)=>{ let g=''; steps.forEach((s,i)=>{ const x=6+i*48; g+=`<rect x="${x}" y="30" width="42" height="50" rx="7" style="fill:var(--s1);stroke:${i===2?'var(--gold)':'var(--line2)'}" stroke-width="${i===2?1.6:1}"/><circle cx="${x+21}" cy="30" r="8" style="fill:var(--gold)"/>`+T(x+21,33,String(i+1),'text-anchor="middle" style="font-size:8.5px;font-weight:800;fill:var(--gold-ink)"')+T(x+21,52,s[0],'text-anchor="middle" style="font-size:6.8px;font-weight:800"')+T(x+21,62,s[1]||'','text-anchor="middle" style="font-size:6.8px;font-weight:800"')+T(x+21,74,s[2]||'','text-anchor="middle" style="font-size:5.4px;fill:var(--mut)"'); if(i<steps.length-1) g+=`<path d="M${x+43} 55 L${x+47} 55" style="stroke:var(--mut)" stroke-width="1.2"/>`; });
+  return g+T(100,100,l1,'text-anchor="middle" '+TB)+T(100,112,l2,'text-anchor="middle" '+TS); };
+const mkCard=(title,col,rows,foot)=>{ let g=`<rect x="16" y="8" width="168" height="${22+rows.length*14}" rx="9" style="fill:var(--s1);stroke:${col}" stroke-width="1.5"/>`+T(100,24,title,`text-anchor="middle" style="font-size:9.5px;font-weight:800;fill:${col}"`);
+  rows.forEach((r,i)=>{ g+=T(26,40+i*14,r[0],'style="font-size:6.8px;fill:var(--mut)"')+T(174,40+i*14,r[1],'text-anchor="end" style="font-size:7.4px;font-weight:700"'); });
+  return g+(foot?T(100,118,foot,'text-anchor="middle" style="font-size:6.5px;fill:var(--mut)"'):''); };
+const mkTimeline=(title,h0,h1,segs,ticks,foot)=>{ const X=h=>12+(h-h0)/(h1-h0)*176; let g=T(100,22,title,'text-anchor="middle" '+TB)+`<rect x="12" y="44" width="176" height="20" rx="4" style="fill:var(--s2);stroke:var(--line2)"/>`;
+  segs.forEach(s=>{ g+=`<rect x="${X(s[0])}" y="44" width="${X(s[1])-X(s[0])}" height="20" rx="3" style="fill:${s[2]};fill-opacity:${s[4]||.85}"/>`+(s[3]?T((X(s[0])+X(s[1]))/2,57,s[3],'text-anchor="middle" style="font-size:6px;font-weight:700;fill:#fff"'):''); });
+  ticks.forEach(t=>{ g+=T(X(t[0]),76,t[1],'text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'); });
+  return g+T(100,100,foot[0],'text-anchor="middle" style="font-size:7px;font-weight:700"')+T(100,112,foot[1]||'','text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'); };
+
+/* ---------- bản Việt Nam của các bài gốc (thay phần trộn hai thị trường) ---------- */
+const MK_VN_OVR={
+ 'l1-start':{d:'Four steps from zero in Vietnam',
+  pts:['Open an account with a securities company licensed by the State Securities Commission. Most do it online with your citizen ID (eKYC) in a few minutes.','Deposit money into your securities account (it stays in your name, held at a custodian bank).','Place an order: pick the ticker, price and quantity. Beginners should use a limit order (LO) so they know the most they will pay.','A board lot is 100 shares; to buy 1–99 shares, place an odd-lot order (matched separately, with less liquidity).','Settlement is T+2: shares bought today reach your account after 2 business days, and only then can you sell them. As of mid-2026 there is no same-day trading (T+0) and no short selling.','Keep a journal: why you bought, your target, your stop-loss. This habit separates investors from gamblers.'],
+  src:'Law on Securities 2019; Circular 120/2020/TT-BTC; HOSE trading rules and brokers’ KRX system handbooks.'},
+ 'l2-board':{pts:['TC (reference) is the previous session’s close. Ceiling = TC + 7%, floor = TC − 7% on HOSE (HNX ±10%, UPCoM ±15%), rounded to the tick size. HNX-listed stocks move to HOSE from 28 Dec 2026.','“Bid 1, 2, 3” and their volumes are the three best prices buyers are waiting at; “Ask 1, 2, 3” are the three best prices sellers are waiting at.','The Matched column shows the price and volume just traded; Total volume is how much has matched since the open.','The Foreign buy/sell column shows whether foreign investors are net buyers or sellers — many people watch it as a big-money signal.','Color only tells you the price versus the reference, not whether the stock is good or bad.']},
+ 'l2-index':{t:'Vietnam market indices',d:'What VN-Index, VN30 and the other baskets measure',
+  pts:['VN-Index covers every stock on HOSE, base 100 points on 28 Jul 2000. The bigger the company, the more it moves the index.','VN30 holds 30 large, liquid stocks with weight caps; it is the underlying of the VN30F futures.','HNX-Index tracks stocks listed on HNX. From 28 Dec 2026 all of them move to HOSE — follow the exchange’s notices on how the indices are adjusted.','The VNDiamond basket (stocks near their foreign-ownership limit) and VNFinLead (financials) underlie local ETFs such as FUEVFVND and FUESSVFL.','An index rising does not mean most stocks are rising — check market breadth (advancers vs. decliners) right on the app’s home screen.'],
+  thr:[['VN-Index','All of HOSE, base 100 points (2000)'],['VN30','30 large stocks, underlying of VN30F'],['VNDiamond','Stocks near the foreign limit, underlying of ETF FUEVFVND']],
+  src:'HOSE, Index Construction and Management Rules; VNX, roadmap for moving HNX stocks to HOSE (2026).'},
+ 'l2-orders':{d:'LO, ATO, ATC, MP and conditional orders',
+  pts:['LO (limit): you set the highest price you will pay or the lowest you will accept. If it does not match, it waits until the session ends.','ATO/ATC: join the periodic auction at the open (9:00–9:15) or the close (14:30–14:45), with priority over LO orders, all filling at one price. Orders cannot be cancelled or changed during these auctions.','MP (market order, HOSE): fills right away at the best available price; easy to get a poor fill when liquidity is thin.','The exchange has no stop orders. Many brokers offer conditional orders in their app: the order sits with the broker and is sent to the exchange only when the price condition is met.','Conditional orders help cut losses automatically but can fill far from your price when a stock hits the floor or has no buyers.'],
+  thr:[['Beginners','Use LO with a clear price'],['Need a sure fill','ATO, ATC or MP — accept the market price'],['Automatic stop-loss','A broker’s conditional order (not an exchange order)']],
+  src:'HOSE trading rules; brokers’ KRX system handbooks (2025).'},
+ 'rules':{t:'Vietnam exchange rules',d:'Price bands, tick sizes, settlement, lots, foreign room',
+  vis:()=>sv(mkCard('VIETNAM',MK_C.VN,[['Settlement','T+2'],['Price bands','±7% · ±10% · ±15%'],['Board lot','100 shares'],['Foreign room','49% (banks 30%)'],['Matching hours','9:00–14:45']],'HNX stocks move to HOSE from 28 Dec 2026'),'Summary card of Vietnam exchange rules: T+2, price bands 7, 10, 15%, 100-share lots, foreign room'),
+  pts:['Settlement is T+2: shares reach your account after 2 business days. As of mid-2026 there is no same-day trading (T+0) and no short selling.','HOSE tick sizes: 10 VND (< 10,000), 50 VND (10,000–49,950), 100 VND (≥ 50,000).','A board lot is 100 shares; odd lots of 1–99 shares match separately.','From 28 Dec 2026 every stock listed on HNX moves to HOSE (the last HNX session is 23 Dec); HNX keeps UPCoM, bonds and derivatives. Check the exchange’s notices on the price band for the moved stocks.','HOSE plans to split stocks into a Prime Board and a Standard Board, with the first classification due at the end of December 2026.','Foreign ownership limit (room): usually 49%, banks 30% — stocks with no room left often trade at a premium for foreign investors.','Board colors: purple ceiling, blue floor, yellow reference, green up, red down.'],
+  thr:[['HOSE','±7%, lot 100'],['HNX (until 23 Dec 2026)','±10%, lot 100'],['UPCoM','±15%, lot 100']],
+  hook:'<b>Memory tip:</b> “7 – 10 – 15” for the three exchanges, “T+2” for cash and shares.',
+  src:'HOSE/HNX trading rules; Circular 139/2025/TT-BTC on reorganizing the stock trading market; VNX (Oct 2026).'},
+ 'hours':{t:'Vietnam trading hours',d:'The sessions of a HOSE trading day',
+  vis:()=>sv(mkTimeline('A HOSE trading day (Vietnam time)',8.5,15.5,[[9,9.25,'var(--gold)'],[9.25,11.5,MK_C.VN,'Continuous'],[13,14.5,MK_C.VN,'Continuous'],[14.5,14.75,'var(--gold)'],[14.75,15,'var(--mut)','',.5]],[[9,'9:00'],[11.5,'11:30'],[13,'13:00'],[14.75,'14:45']],['Gold: ATO and ATC · Gray: negotiated deals to 15:00','New York time: 21:00–02:45 (winter) · 22:00–03:45 (summer)']),'Timeline of a HOSE session: ATO, continuous matching morning and afternoon, ATC'),
+  f:'ATO 9:00–9:15 · Continuous 9:15–11:30 and 13:00–14:30 · ATC 14:30–14:45',
+  pts:['ATO 9:00–9:15, continuous matching 9:15–11:30 and 13:00–14:30, ATC 14:30–14:45; then negotiated trading until 15:00.','Lunch break 11:30–13:00: orders placed during the break wait for the afternoon session.','In New York time, the Vietnam session falls on the evening before: about 21:00–02:45 when the US is on standard time, 22:00–03:45 on daylight time.','Wall Street closes before Vietnam opens — last night’s US moves often set the mood of the morning session.','The market closes for Vietnamese holidays; Tet lasts several days, so holding stocks over Tet means carrying news risk through the break.'],
+  thr:[['ATO/ATC','Periodic auctions set the open/close price; no cancelling or changing orders'],['Negotiated','Until 15:00, for large blocks']],
+  hook:'<b>Memory tip:</b> open at 9, break at 11:30, back at 1 pm, close at 2:45.',src:'HOSE, trading rules.'},
+ 'costs':{t:'Taxes, fees and hidden costs in Vietnam',f:'Tax of 0.1% on the value of each sale + 5% on cash dividends + brokerage fee each way',
+  pts:['Personal income tax of 0.1% on the value of every sale, even at a loss. The 2025 Personal Income Tax Law (in force from 1 Jul 2026) keeps this method.','5% on cash dividends, withheld by the securities company before payment to your account.','Under the new law, selling open-ended fund units held for 2 years or more is exempt from personal income tax.','Brokerage fees are usually 0.1–0.35% each way, plus a small monthly custody fee.','The bid–ask spread and slippage are hidden costs, large in illiquid stocks.','A 2%/year fee over 30 years can take about 40% of your ending wealth compared with no fee.'],
+  src:'Personal Income Tax Law No. 109/2025/QH15 (in force 1 Jul 2026); Circular 111/2013/TT-BTC. Check current rules.'},
+ 'upgrade':{pts:['FTSE Russell upgraded Vietnam from Frontier to Secondary Emerging, effective 21 Sep 2026. Vietnamese stocks join FTSE indices in 4 tranches through September 2027 (10%, 20%, 35%, 35%).','MSCI still classifies Vietnam as Frontier and did not add it to the watch list in its June 2026 review; the biggest obstacle is foreign ownership limits.','An upgrade brings passive money from index ETFs and active money from emerging-market funds; large caps with foreign room left benefit most.','Developed markets such as the US make up most of global indices (MSCI ACWI) — the long-term destination of the upgrade path.'],
+  src:'FTSE Russell Equity Country Classification (Oct 2025, Apr 2026); MSCI Annual Market Classification Review (Jun 2026).'},
+ 'earnings':{t:'Earnings season and event calendar in Vietnam',
+  vis:()=>{ let g=T(100,20,'Financial statement deadlines in Vietnam','text-anchor="middle" '+TB); const rows=[['Quarterly statements','20 days (parent: 30)',.3],['Reviewed half-year','45 days',.5],['Audited annual','90 days',1]];
+    rows.forEach((r,i)=>{ const y=36+i*24; g+=T(14,y,r[0],'style="font-size:7px;font-weight:700"')+`<rect x="14" y="${y+4}" width="172" height="8" rx="4" style="fill:var(--s2)"/><rect x="14" y="${y+4}" width="${172*r[2]}" height="8" rx="4" style="fill:${MK_C.VN}"/>`+T(186,y,r[1],'text-anchor="end" style="font-size:6.6px;fill:var(--mut)"'); });
+    return sv(g+T(100,116,'Counted from the end of the reporting period','text-anchor="middle" style="font-size:6.5px;fill:var(--mut)"'),'Deadlines for quarterly, half-year and annual financial statements in Vietnam'); },
+  pts:['Quarterly statements are due within 20 days of quarter-end (30 days for a parent company with consolidated statements); reviewed half-year statements within 45 days; audited annual statements within 90 days.','Many companies publish near the deadline (around the 20th–30th of January, April, July and October), so prices often swing hard in the last week of those months.','Annual general meetings run roughly March to June: the year’s profit, dividend and share issuance plans.','Macro calendar: the State Bank’s interest-rate and exchange-rate moves, quarterly GDP and monthly CPI, and quarterly ETF rebalancing (VN30, VNDiamond, FTSE, VNM ETF).','VN30F futures expire on the third Thursday of every month.','“Buy the rumor, sell the news”: prices have usually priced in expectations before the release.'],
+  src:'Circular 96/2020/TT-BTC (information disclosure); Bernard & Thomas (1989) on PEAD.'},
+ 'margin-trade':{d:'Leverage, maintenance ratio and margin calls in Vietnam',
+  pts:['The minimum initial margin is 50% under State Securities Commission rules; the securities company sets the maintenance ratio (often 30–40%) and the forced-sale ratio (call, liquidation).','Only stocks on the approved margin list can be bought on margin, and each broker sets its own loan ratio per stock.','Interest is charged daily; holding a margin position for long slowly eats your profit.','Borrowing 1:1 means a 25% price drop wipes out 50% of your capital; a 50% drop wipes out everything.','Waves of forced selling can push stocks to the floor for several sessions in a row (for example in 2022).'],
+  src:'Circular 120/2020/TT-BTC; brokers’ margin trading rules.'},
+ 'fut-hedge':{t:'VN30F and portfolio hedging',d:'VN30F contract specs and how many contracts to hedge with',
+  vis:()=>sv(mkCard('VN30F (HNX)',MK_C.VN,[['Multiplier','100,000 VND/point'],['Tick size','0.1 point'],['Daily band','±7%'],['Expiry','3rd Thursday'],['Minimum margin','17% of contract value']],'Sell contracts to offset portfolio losses in a falling market'),'VN30F futures contract specifications'),
+  pts:['VN30F (HNX): underlying is the VN30 index, multiplier 100,000 VND/point, tick 0.1 point, ±7% daily band, cash settled. Four maturities trade: the current month, the next month and the last months of the next two quarters; expiry is the third Thursday of the month.','You can open and close a position in the same session, unlike the underlying stocks, which settle T+2.','Hedging: sell futures to offset portfolio losses when the market falls without selling your stocks (you keep the dividends and pay no sales tax).','Example: portfolio 1 bn VND, beta 1.1, VN30F at 1,300 → 1,000,000,000 × 1.1 ÷ (1,300 × 100,000) ≈ 8.5 → sell 8–9 contracts.','A hedge only offsets market risk; if your stocks fall more than the index you still lose the difference (basis risk). When the market rises, the futures loss also offsets your portfolio gain.'],
+  thr:[['1 VN30F contract at 1,300 points','≈ 130 million VND of exposure'],['Margin 17–22%','≈ 22–29 million VND per contract']],
+  src:'HNX, VN30 index futures specifications; VSDC, margin rules; Hull, Options, Futures, and Other Derivatives, chapter 3.'},
+ 'etf-basics':{pts:['An ETF (exchange-traded fund) holds a basket of stocks, bonds or commodities and is listed on an exchange; one unit gives you a share of the whole basket.','The creation/redemption mechanism run by authorized participants keeps the market price close to net asset value (NAV); large gaps usually appear only in illiquid funds or when the underlying market is closed.','Check three numbers first: expense ratio, assets under management (AUM) and liquidity/bid–ask spread. Very small funds risk being closed.','Passive index ETFs are very cheap; thematic, active and leveraged ETFs cost much more.','The next lessons in this level cover each market’s ETFs: Vietnamese ETFs on HOSE and US ETFs.']}
+};
+
+/* ---------- bài mới: phần Mỹ tách ra và bài ETF Việt Nam ---------- */
+const MK_NEW=[
+ {id:'l1-start-us',after:'l1-start',mk:'US',g:'US market',t:'Getting started in the US: account and first order',d:'Open a brokerage account and buy as little as a fraction of a share',
+  vis:()=>sv(mkSteps([['Open an','account','FINRA broker'],['Fund','it','ACH transfer'],['Place an','order','limit · shares'],['Settle','','after T+1']],'Cost = Price × Number of shares','Commission usually $0 · fractional shares allowed'),'Four steps to start investing in US stocks'),
+  f:'Cash needed = Price × Shares (fractions allowed) · Commission on stocks and ETFs is usually $0 at large brokers',
+  pts:['Open an account with a broker that is a FINRA and SIPC member. US residents need an SSN or ITIN; people outside the US use an international broker and file Form W-8BEN.','Choose the account type: a regular taxable account or a tax-advantaged retirement account (IRA, Roth IRA, a 401(k) through work); a cash account or a margin account.','SIPC protects up to $500,000 of assets (including $250,000 of cash) if the broker fails — it does not protect against falling stock prices.','There is no board lot: you can buy a single share, and many brokers sell fractional shares from $1.','Use a limit order so you know the most you will pay. Trades settle T+1 and same-day trading is allowed.','Keep a journal: why you bought, your target, your stop-loss.'],
+  thr:[['Commission','$0 for stocks and ETFs at most large brokers'],['SIPC','Protects up to $500,000 if the broker fails'],['Fractional shares','From $1 at many brokers']],
+  hook:'<b>Memory tip:</b> in the US the barrier is not money but patience — start with an index fund and add regularly.',
+  src:'SEC Investor.gov, Opening a Brokerage Account; SIPC, What SIPC Protects; FINRA BrokerCheck.'},
+ {id:'l2-board-us',after:'l2-board',mk:'US',g:'US market',t:'Reading a US stock quote',d:'Bid, ask, spread, Level 2 and volume',
+  vis:()=>{ let g=T(100,18,'One line of a US stock quote','text-anchor="middle" '+TB); const c=[['Bid','189.98','× 300','var(--up)'],['Ask','190.00','× 200','var(--dn)'],['Last','189.99','',MK_C.US],['Vol','41.2M','1.3× avg','var(--mut)']];
+    c.forEach((x,i)=>{ const bx=10+i*46; g+=`<rect x="${bx}" y="28" width="42" height="40" rx="6" style="fill:var(--s1);stroke:var(--line2)"/>`+T(bx+21,39,x[0],'text-anchor="middle" style="font-size:6.6px;fill:var(--mut)"')+T(bx+21,52,x[1],`text-anchor="middle" style="font-size:8.5px;font-weight:800;fill:${x[3]}"`)+T(bx+21,62,x[2],'text-anchor="middle" style="font-size:6px;fill:var(--mut)"'); });
+    g+=`<path d="M31 72 L31 78 L77 78 L77 72" fill="none" style="stroke:var(--gold)" stroke-width="1.2"/>`+T(54,88,'Spread = $0.02','text-anchor="middle" style="font-size:7px;font-weight:700;fill:var(--gold)"');
+    return sv(g+T(100,104,'No ceiling, floor or reference price','text-anchor="middle" '+TS)+T(100,115,'% change is versus yesterday’s close (4:00 pm ET)','text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'),'One line of a US stock quote with bid, ask, spread and volume'); },
+  f:'Spread = Ask − Bid · Midpoint = (Bid + Ask) ÷ 2',
+  pts:['The bid is the highest price a buyer is paying, the ask is the lowest price a seller is offering. A market buy fills at the ask, a market sell at the bid.','The spread is a hidden cost: large stocks like AAPL are often just 1 cent wide, while small, thinly traded stocks can be several percent wide.','Level 2 shows several price levels on each side from the exchanges and market makers. The displayed quote is the national best bid and offer (NBBO) drawn from more than a dozen exchanges.','There is no fixed ceiling, floor or reference price; % change is measured from the previous close at 4:00 pm New York time.','US apps use green for up and red for down; there are no purple or blue colors for limit moves.','Compare today’s volume with average volume (relative volume) to see whether news or big money is moving the stock.'],
+  thr:[['Spread ≤ 0.05%','Very liquid'],['Spread > 1%','Use limit orders, avoid market orders'],['Volume 2–3× average','News or large flows']],
+  hook:'<b>Memory tip:</b> the bid is what you can sell for, the ask is what you have to pay.',
+  src:'SEC Investor.gov, Bid and Ask; SEC Regulation NMS (NBBO).'},
+ {id:'l2-index-us',after:'l2-index',mk:'US',g:'US market',t:'US market indices',d:'S&P 500, Dow Jones, Nasdaq, Russell 2000 and VIX',
+  vis:()=>{ let g=T(100,18,'The four indices you meet most','text-anchor="middle" '+TB); [['S&P 500','500 large firms','cap-weighted'],['Dow Jones','30 firms','price-weighted'],['Nasdaq-100','100 firms','non-financial'],['Russell 2000','2,000 firms','small caps']].forEach((x,i)=>{ g+=BX(12+(i%2)*92,28+Math.floor(i/2)*42,84,36,MK_C.US,x[0],x[1],x[2],8); });
+    return sv(g+T(100,118,'VIX: expected 30-day volatility of the S&P 500','text-anchor="middle" style="font-size:6.6px;fill:var(--mut)"'),'Four US stock indices: S&P 500, Dow Jones, Nasdaq-100, Russell 2000'); },
+  f:'S&P 500: float-adjusted market-cap weighted · Dow Jones: weighted by share price',
+  pts:['The S&P 500 holds about 500 large companies, weighted by float-adjusted market cap, covering about 80% of US market value. An index committee picks members by size, profitability and liquidity.','The Dow Jones Industrial Average holds 30 companies, weighted by price: higher-priced stocks move it more, whatever the company’s size.','The Nasdaq Composite covers stocks listed on Nasdaq and leans toward tech; the Nasdaq-100 is the 100 largest non-financial companies, the basis of the QQQ fund.','The Russell 2000 tracks about 2,000 small companies and is more sensitive to interest rates and the domestic economy.','VIX measures the expected 30-day volatility of the S&P 500, derived from option prices; VIX spikes usually come with sharp market drops.','A few very large tech companies make up a big share of the S&P 500 — compare with the equal-weight version (fund RSP) to judge market breadth.'],
+  thr:[['S&P 500','The most common benchmark'],['Nasdaq-100','100 large non-financial Nasdaq firms'],['Russell 2000','Small companies'],['VIX above 30','Stressed market']],
+  hook:'<b>Memory tip:</b> the Dow is 30 stocks weighted by price, the S&P is 500 stocks weighted by value — the S&P is the better yardstick.',
+  src:'S&P Dow Jones Indices, S&P U.S. Indices Methodology; Nasdaq-100 Index Methodology; FTSE Russell, Russell US Indices; Cboe, VIX White Paper.'},
+ {id:'l2-orders-us',after:'l2-orders',mk:'US',g:'US market',t:'US order types',d:'Market, limit, stop, stop-limit, DAY and GTC',
+  vis:()=>{ let g=T(100,18,'Sure fill or sure price?','text-anchor="middle" '+TB); [['Market','Sure fill','price not sure','var(--dn)'],['Limit','Sure price','may not fill','var(--up)'],['Stop','Hit → market','used as stop-loss','var(--gold)'],['Stop-limit','Hit → limit','may not fill',MK_C.US]].forEach((x,i)=>{ g+=BX(12+(i%2)*92,28+Math.floor(i/2)*42,84,36,x[3],x[0],x[1],x[2],8); });
+    return sv(g+T(100,118,'Duration: DAY (ends with the session) or GTC (until cancelled)','text-anchor="middle" style="font-size:6.6px;fill:var(--mut)"'),'Four US order types: market, limit, stop, stop-limit'); },
+  f:'Market = fill now at the best price · Limit = fill only at your price or better · Stop = becomes a market order when the trigger price is hit',
+  pts:['Market: fills almost instantly, but the price can be worse than the one you just saw when the market moves fast or the spread is wide.','Limit: controls the price but may not fill. It is the safe default, especially outside regular hours and for thinly traded stocks.','Stop (stop-loss): once the trigger price is hit, it becomes a market order — sure to fill but possibly far from your price when the stock gaps at the open.','Stop-limit: once triggered, it becomes a limit order — controls the price but may not fill in a fast drop.','Trailing stop: the trigger follows the highest price (by $ or %), used to protect gains.','DAY orders expire at the end of the session; GTC orders stay until you cancel them (each broker sets its own time limit). Extended-hours orders usually accept limit orders only.'],
+  thr:[['Beginners','Limit, DAY duration'],['Stop-loss','Stop or stop-limit, aware of gap risk'],['Extended hours','Limit only, thin liquidity']],
+  hook:'<b>Memory tip:</b> a market order is sure to fill but not sure of price; a limit order is sure of price but not sure to fill.',
+  src:'SEC Investor.gov, Types of Orders; FINRA, Investor Insights: Stop Orders.'},
+ {id:'rules-us',after:'rules',mk:'US',g:'US market',t:'US exchange rules',d:'T+1, no price bands, circuit breakers, LULD, the new day-trading rules',
+  vis:()=>sv(mkCard('UNITED STATES',MK_C.US,[['Settlement','T+1'],['Daily price band','None'],['Circuit breakers','−7% · −13% · −20%'],['Lot','From 1 share, fractions OK'],['Regular session','9:30–16:00 ET']],'$25,000 day-trading rule removed from 4 Jun 2026'),'Summary card of US exchange rules: T+1, no price bands, circuit breakers at 7, 13, 20%'),
+  f:'Market-wide circuit breakers trigger when the S&P 500 falls 7% · 13% · 20% from the prior close',
+  pts:['Settlement is T+1 since 28 May 2024; same-day trading is allowed.','There are no daily ceilings or floors. Instead there are circuit breakers: if the S&P 500 falls 7% or 13% before 3:25 pm the whole market halts for 15 minutes; a 20% drop halts trading for the rest of the day.','LULD (Limit Up–Limit Down): each stock has a moving price band around its average price over the last 5 minutes; if the price sits at the edge for more than 15 seconds, that stock pauses for 5 minutes.','The “pattern day trader” rule (4 or more day trades in 5 days required $25,000) was replaced by intraday margin standards from 4 Jun 2026; a margin account still needs at least $2,000.','There is no required lot, and the tick size is usually 1 cent for stocks priced at $1 or more.','There is no general foreign-ownership limit; only a few sectors such as airlines, telecom and defense have their own foreign-ownership restrictions.'],
+  thr:[['Circuit breaker levels 1–2','S&P 500 −7% or −13%: 15-minute halt (before 3:25 pm)'],['Circuit breaker level 3','−20%: halted for the rest of the day'],['LULD','5-minute pause for a single stock']],
+  hook:'<b>Memory tip:</b> “7 – 13 – 20” for circuit breakers, “T+1” for settlement.',
+  src:'SEC Release 34-96930 (T+1); NYSE Rule 7.12 (circuit breakers); Limit Up–Limit Down Plan; FINRA Regulatory Notice 26-10 (2026).'},
+ {id:'hours-us',after:'hours',mk:'US',g:'US market',t:'US trading hours',d:'Regular, pre-market and after-hours sessions, converted to Vietnam time',
+  vis:()=>sv(mkTimeline('A US trading day (New York time)',4,20,[[4,9.5,MK_C.US,'Pre-market',.35],[9.5,16,MK_C.US,'Regular'],[16,20,MK_C.US,'After-hours',.35]],[[4,'4:00'],[9.5,'9:30'],[16,'16:00'],[20,'20:00']],['Regular session 9:30–16:00 ET','Vietnam time: 20:30–03:00 (summer) · 21:30–04:00 (winter)']),'Timeline of a US trading day: pre-market, regular session, after-hours'),
+  f:'Regular session 9:30–16:00 New York time · Pre-market from 4:00 · After-hours until 20:00',
+  pts:['NYSE and Nasdaq run the regular session 9:30–16:00 Eastern Time (ET), Monday to Friday.','Pre-market (from 4:00 at the earliest, depending on the broker) and after-hours (16:00–20:00) have thin liquidity and wide spreads; many brokers accept only limit orders.','Companies usually report earnings before 9:30 or after 16:00, so prices often jump outside regular hours.','Conversion: 9:30–16:00 ET is 20:30–03:00 Vietnam time while the US is on daylight time (mid-March to early November), 21:30–04:00 on standard time.','Exchanges close on holidays such as New Year’s Day, Independence Day, Thanksgiving and Christmas; some days close early at 13:00 (the day after Thanksgiving, Christmas Eve).','Some brokers offer an overnight session through an alternative trading system; liquidity is very low.'],
+  thr:[['Pre-market / after-hours','Thin liquidity, use limit orders only'],['15:50–16:00','Closing orders pile in, the day’s heaviest volume']],
+  hook:'<b>Memory tip:</b> the US opens at 9:30 am and closes at 4 pm New York time.',
+  src:'NYSE and Nasdaq, Trading Hours and Holidays.'},
+ {id:'costs-us',after:'costs',mk:'US',g:'US market',t:'US taxes and costs',d:'Short- and long-term capital gains, dividends and the wash sale rule',
+  vis:()=>{ let g=T(100,18,'Federal tax on gains when you sell','text-anchor="middle" '+TB); g+=BX(14,30,80,46,'var(--dn)','Held ≤ 1 year','Short-term','like ordinary income',8.5)+BX(106,30,80,46,'var(--up)','Held > 1 year','Long-term','0% · 15% · 20%',8.5);
+    return sv(g+T(100,96,'Taxed only when you sell at a gain','text-anchor="middle" '+TS)+T(100,108,'Losses offset gains; up to $3,000/year of extra loss offsets income','text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'),'Short- and long-term capital gains tax in the US'); },
+  f:'Long-term capital gains (held over 1 year): 0% / 15% / 20% · Short-term: taxed as ordinary income',
+  pts:['Tax applies only to the gain when you sell, not to the sale value as in Vietnam. Losses offset gains; up to $3,000 a year of net loss offsets ordinary income, and the rest carries forward.','Held over 1 year: long-term capital gains tax of 0/15/20% depending on income; held 1 year or less: taxed like wages. High earners may owe an extra 3.8% (NIIT).','Qualified dividends are taxed at long-term capital gains rates; ordinary dividends are taxed as ordinary income.','Wash sale: if you sell at a loss and buy the same (or a substantially identical) security within 30 days before or after, the loss is deferred.','Inside an IRA or 401(k), gains and dividends are not taxed each year (tax-deferred, or tax-free with a Roth).','Commissions are usually $0, but there are small SEC and FINRA fees on sales, the spread and fund expense ratios. State income tax may apply depending on where you live.'],
+  thr:[['Held over 1 year','Long-term capital gains rate 0/15/20%'],['Sell at a loss, rebuy within 30 days','Wash sale: loss deferred'],['Net loss','Up to $3,000/year against income']],
+  hook:'<b>Memory tip:</b> in the US, holding time is a tax tool — past the 1-year mark, the tax often drops a lot.',
+  src:'IRS Publication 550 (Investment Income and Expenses); IRS Topic 409 (Capital Gains and Losses). Educational information, not tax advice.'},
+ {id:'etf-vn',after:'etf-basics',mk:'VN',g:'ETF',t:'Vietnamese ETFs',d:'Local ETFs on VN30, VNDiamond, VNFinLead and foreign ETFs that buy Vietnamese stocks',
+  vis:()=>{ let g=T(100,18,'Local ETFs on HOSE','text-anchor="middle" '+TB); [['E1VFVN30','tracks VN30'],['FUEVFVND','tracks VNDiamond'],['FUESSVFL','tracks VNFinLead']].forEach((x,i)=>{ g+=BX(8+i*64,30,58,36,MK_C.VN,x[0],x[1],'',7); });
+    return sv(g+T(100,88,'Trade like stocks: 100-share lots, T+2','text-anchor="middle" '+TS)+T(100,102,'Compare the price with the intraday iNAV','text-anchor="middle" style="font-size:6.6px;fill:var(--mut)"'),'Three local ETFs on HOSE tracking VN30, VNDiamond and VNFinLead'); },
+  f:'Premium/discount = (Market price − iNAV) ÷ iNAV',
+  pts:['Local ETFs listed on HOSE such as E1VFVN30 (tracks VN30), FUEVFVND (tracks VNDiamond) and FUESSVFL (tracks VNFinLead) trade like stocks: 100-share lots, T+2 settlement.','The exchange publishes an indicative NAV (iNAV) during the session; an ETF price far from its iNAV signals poor liquidity or a temporary imbalance.','Compare funds by management fee, tracking difference to the index, fund size and average daily trading value.','Foreign ETFs such as VanEck Vietnam (ticker VNM, listed in the US) buy and sell Vietnamese stocks at quarterly rebalancings — basket members often swing hard on rebalancing days.','After the FTSE upgrade (21 Sep 2026), funds tracking FTSE emerging-market indices also buy Vietnamese stocks in tranches through September 2027.'],
+  thr:[['Price within 1% of iNAV','Normal'],['Low liquidity','Use LO orders, avoid large ATO/ATC orders']],
+  hook:'<b>Memory tip:</b> a local ETF lets you “buy the whole VN30 basket with one ticker”.',
+  src:'HOSE, ETF listing information; fund prospectuses; FTSE Russell (2026).'},
+ {id:'earnings-us',after:'earnings',mk:'US',g:'US market',t:'Earnings season and event calendar in the US',d:'10-Q, 10-K, FOMC, CPI and expiration days',
+  vis:()=>{ let g=T(100,18,'US quarterly earnings season','text-anchor="middle" '+TB); const m=['J','F','M','A','M','J','J','A','S','O','N','D'];
+    m.forEach((x,i)=>{ const on=[0,3,6,9].includes(i), half=[1,4,7,10].includes(i); g+=`<rect x="${10+i*15.2}" y="30" width="12" height="44" rx="3" style="fill:${on?MK_C.US:half?MK_C.US:'var(--s2)'};fill-opacity:${on?.9:half?.4:1}"/>`+T(16+i*15.2,84,x,'text-anchor="middle" style="font-size:6px;fill:var(--mut)"'); });
+    return sv(g+T(100,100,'Starts about 2 weeks after quarter-end','text-anchor="middle" '+TS)+T(100,112,'Reported before 9:30 or after 16:00 New York time','text-anchor="middle" style="font-size:6.4px;fill:var(--mut)"'),'Months with US quarterly earnings season'); },
+  f:'Earnings surprise = Actual EPS − Consensus EPS · The price reacts to the surprise and to next-quarter guidance',
+  pts:['Earnings season starts about 2 weeks after quarter-end, led by the big banks. Companies file the quarterly 10-Q within 40–45 days and the annual 10-K within 60–90 days, depending on size.','Results usually come before 9:30 or after 16:00 New York time, with an analyst call; guidance for the next period often matters more than the quarter just reported.','The market compares results with consensus EPS and revenue forecasts; a beat can still fall if guidance is weak.','Macro calendar: FOMC meetings 8 times a year, monthly CPI, the jobs report (usually the first Friday of the month), quarterly GDP.','Monthly options expire on the third Friday; in March, June, September and December this coincides with index futures expiry, so volume is very heavy.','After the release, prices tend to keep drifting in the direction of the surprise for a few weeks (PEAD).'],
+  thr:[['Implied volatility before the release','Shows how big a move the market expects'],['Post-earnings drift (PEAD)','Prices tend to keep drifting in the direction of the surprise for weeks']],
+  hook:'<b>Memory tip:</b> in the US, “how will next quarter go” often moves the price more than “how did last quarter go”.',
+  src:'SEC, Forms 10-Q and 10-K; Federal Reserve, FOMC calendar; Bernard & Thomas (1989) on PEAD.'},
+ {id:'margin-us',after:'margin-trade',mk:'US',g:'US market',t:'Margin accounts in the US',d:'Regulation T, maintenance requirements and the new intraday margin standards',
+  vis:()=>{ const b=LESSONS.find(x=>x.id==='margin-trade'); return b? b.vis() : ''; },
+  f:'Margin ratio = (Value of securities − Loan) ÷ Value of securities',
+  pts:['Regulation T: you can borrow at most 50% of the initial purchase.','FINRA requires at least 25% maintenance; many brokers set 30–40%, higher for volatile stocks. Fall below it and you get a margin call; fail to meet it in time and positions are sold.','A margin account needs at least $2,000 of equity.','From 4 Jun 2026, the “pattern day trader” rule and its $25,000 minimum were removed and replaced by intraday margin standards based on the risk of positions during the session.','Margin accounts allow short selling (borrowing shares to sell): if the price rises, the loss has no limit.','Interest is charged daily and changes with Fed rates.','Borrowing 1:1 means a 25% price drop wipes out 50% of your capital.'],
+  thr:[['No borrowing','Safest'],['Maintenance 25–40%','The margin-call threshold'],['Short selling','Unlimited loss']],
+  hook:'<b>Memory tip:</b> margin doubles both gains and losses, but the interest only runs one way.',
+  src:'Federal Reserve Regulation T; FINRA Rule 4210 and Regulatory Notice 26-10 (2026).'},
+ {id:'fut-hedge-us',after:'fut-hedge',mk:'US',g:FUT_G,t:'E-mini S&P 500 and portfolio hedging',d:'ES and MES specs and how many contracts to use',
+  vis:()=>sv(mkCard('E-mini S&P 500 (CME)',MK_C.US,[['ES multiplier','$50 × index'],['Micro (MES)','$5 × index'],['Tick size','0.25 point = $12.50'],['Expiry','Mar, Jun, Sep, Dec'],['Trading hours','~23 hours a day']],'Sell contracts to offset portfolio losses in a falling market'),'E-mini S&P 500 futures contract specifications'),
+  f:'Hedge contracts = Portfolio value × Beta ÷ (Futures price × Multiplier)',
+  pts:['E-mini S&P 500 (CME, ticker ES): $50 × index, tick 0.25 point = $12.50. The Micro (MES): $5 × index, suited to small portfolios.','Quarterly expiries (March, June, September, December) on the third Friday; trading runs almost around the clock from Sunday evening to Friday afternoon (US time).','Margin is set by CME and your broker and changes with market volatility.','Example: portfolio $300,000, beta 1.0, ES at 6,000 → 300,000 ÷ (6,000 × 50) = 1 ES contract, or 10 MES contracts.','A hedge does not require selling stocks, so it triggers no capital gains tax; index futures gains and losses are taxed under the 60/40 rule (60% long-term, 40% short-term).','Basis risk remains: if your portfolio differs from the index, the offset will not match exactly.'],
+  thr:[['1 ES contract at 6,000 points','≈ $300,000 of exposure'],['1 MES contract at 6,000 points','≈ $30,000 of exposure']],
+  hook:'<b>Memory tip:</b> ES is $50 a point, MES is $5 a point.',
+  src:'CME Group, E-mini and Micro E-mini S&P 500 contract specs; IRS Section 1256; Hull, chapter 3.'}
+];
+const MK_ONLY={VN:['opt-vn','upgrade','l2-board','l2-index','l2-orders','rules','hours','costs','earnings','margin-trade','fut-hedge','l1-start'],US:['etf-pick','etf-decay','etf-pairs']};
+const MK_TITLE={'etf-pick':'Pick US ETFs like a pro','l1-start':'Getting started in Vietnam: account and first order','l2-board':'Reading the Vietnamese price board','l2-orders':'Vietnam order types','margin-trade':'Margin trading in Vietnam'};
+
+/* ---------- áp dụng ---------- */
+Object.keys(MK_VN_OVR).forEach(id=>{ const l=LESSONS.find(x=>x.id===id); if(l) Object.assign(l,MK_VN_OVR[id]); });
+Object.keys(MK_TITLE).forEach(id=>{ const l=LESSONS.find(x=>x.id===id); if(l) l.t=MK_TITLE[id]; });
+MK_NEW.forEach(n=>{ const li=LEVELS.findIndex(L=>L.ids.includes(n.after)); if(li<0) return; const ids=LEVELS[li].ids; ids.splice(ids.indexOf(n.after)+1,0,n.id); n.lv=li+1; LV_OF[n.id]=n.lv; LESSONS.push(n); });
+Object.keys(MK_ONLY).forEach(m=>MK_ONLY[m].forEach(id=>{ const l=LESSONS.find(x=>x.id===id); if(l) l.mk=m; }));
+LESSONS.sort((a,b)=>a.lv-b.lv||LEVELS[a.lv-1].ids.indexOf(a.id)-LEVELS[b.lv-1].ids.indexOf(b.id));
+LEVELS[1].goalBy={VN:['Read every column on the price board','Understand VN-Index, VN30 and the other baskets','Pick the right order type: LO, ATO, ATC, MP','Know price bands, trading hours, taxes and fees, and market upgrades'],US:['Read bid, ask, spread and Level 2','Understand the S&P 500, Dow Jones, Nasdaq and Russell 2000','Pick the right order: market, limit, stop, stop-limit','Know circuit breakers, trading hours, capital gains tax and wash sales']};
+
+/* câu hỏi chỉ đúng cho một thị trường (chỉ số theo thứ tự QUIZ, khớp với hộp Leitner đã lưu) */
+const MK_QIDX={VN:[6,7,18,34,51,52,104,105,106,107,122,127],US:[14,35,38,54,55,56,57,59]};
+Object.keys(MK_QIDX).forEach(m=>MK_QIDX[m].forEach(i=>{ if(QUIZ[i]) QUIZ[i].mk=m; }));
+[
+ {lv:1,mk:'VN',q:'How many shares make a board lot on HOSE?',a:['100','10','1,000','1'],c:0,e:'A board lot is 100 shares; to buy 1–99 shares, place an odd-lot order.'},
+ {lv:1,mk:'US',q:'In the US, what is the least you can buy?',a:['A fraction of one share at many brokers','100 shares','10 shares','At least $1,000'],c:0,e:'There is no required lot; many brokers sell fractional shares from $1.'},
+ {lv:2,mk:'US',q:'What are the bid and the ask on a US quote?',a:['The highest price a buyer pays and the lowest price a seller offers','The opening and closing prices','The ceiling and floor prices','An analyst’s price targets'],c:0,e:'A market buy fills at the ask, a market sell at the bid; the gap between them is the spread.'},
+ {lv:2,mk:'US',q:'A level 3 market-wide circuit breaker in the US triggers when the S&P 500 falls by?',a:['20%','7%','13%','10%'],c:0,e:'Level 3 (−20%) halts trading for the rest of the day; level 1 (−7%) and level 2 (−13%) halt for 15 minutes if hit before 3:25 pm.'},
+ {lv:2,mk:'US',q:'How does a stop order differ from a stop-limit order?',a:['A stop becomes a market order when triggered, a stop-limit becomes a limit order','They are the same','A stop is only for buying','A stop-limit always fills'],c:0,e:'A stop is sure to fill but may slip; a stop-limit holds the price but may not fill in a fast drop.'},
+ {lv:2,mk:'US',q:'What are NYSE’s regular trading hours in New York time?',a:['9:30–16:00','9:00–14:45','8:00–17:00','10:00–15:00'],c:0,e:'There are also pre-market (from 4:00) and after-hours (until 20:00) sessions with thin liquidity.'},
+ {lv:2,mk:'US',q:'In the US, how is a gain on stock held more than 1 year taxed federally?',a:['Long-term capital gains rate of 0%, 15% or 20%','0.1% of the sale value','Like wages','Always tax-free'],c:0,e:'Held over 1 year gets the long-term capital gains rate; shorter holdings are taxed as ordinary income.'},
+ {lv:2,mk:'US',q:'What does the wash sale rule mean?',a:['If you sell at a loss and rebuy the same stock within 30 days, the loss is deferred','You must hold a stock at least 30 days','Short selling is banned','A fee against money laundering'],c:0,e:'The window is 30 days before and after the loss sale.'},
+ {lv:2,mk:'US',q:'How is the Dow Jones Industrial Average weighted?',a:['By share price','By market cap','Equally','By earnings'],c:0,e:'Higher-priced stocks move the Dow more; the S&P 500 is weighted by market cap.'},
+ {lv:7,mk:'US',q:'Which form does a US company file with the SEC for its quarterly report?',a:['10-Q','10-K','8-K','S-1'],c:0,e:'The 10-Q is the quarterly report, the 10-K the annual report, the 8-K reports unscheduled events.'},
+ {lv:7,mk:'VN',q:'How soon must a Vietnamese listed company (not a parent company) publish quarterly statements?',a:['Within 20 days of quarter-end','90 days','5 days','45 days'],c:0,e:'A parent company with consolidated statements gets 30 days; audited annual statements are due in 90 days.'},
+ {lv:9,mk:'US',q:'From June 2026, what happened to the US $25,000 pattern day trader rule?',a:['It was removed and replaced by intraday margin standards','It rose to $50,000','It now applies to cash accounts too','No change'],c:0,e:'FINRA stopped counting day trades and dropped the $25,000 minimum from 4 Jun 2026; a margin account still needs at least $2,000.'},
+ {lv:10,mk:'US',q:'What is the multiplier of one E-mini S&P 500 (ES) contract?',a:['$50 × index','$5 × index','$100 × index','$250 × index'],c:0,e:'The Micro (MES) is $5 × index.'}
+].forEach(q=>QUIZ.push(q));
+
+/* ---------- lọc theo thị trường đang chọn ---------- */
+function learnMk(){ return S.market==='VN'||S.market==='US'? S.market : 'ALL'; }
+function mkOK(x){ const m=learnMk(); return m==='ALL'||!x||!x.mk||x.mk===m; }
+function lvIds(i){ return LEVELS[i].ids.filter(id=>mkOK(LESSONS.find(l=>l.id===id))); }
+function lvQuizPool(lv){ return QUIZ.map((q,i)=>i).filter(i=>QUIZ[i].lv===lv&&mkOK(QUIZ[i])); }
+function lvGoal(L){ const m=learnMk(); return L.goalBy&&L.goalBy[m]? L.goalBy[m] : L.goal; }
+function mkBadge(l){ return l&&l.mk? `<span class="mk ${l.mk}">${l.mk==='US'?'US':'VN'}</span>` : ''; }
+function learnMkSeg(){ const m=learnMk(); return `<div class="seg lmk-seg" role="group" aria-label="Learn by market">${[['VN','Vietnam'],['US','US'],['ALL','Both']].map(([k,n])=>`<button data-lmk="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div>`; }
+function learnMkNote(){ const m=learnMk(); return m==='ALL'? 'Showing lessons for both markets; market-specific lessons are tagged VN or US.' : `Showing shared knowledge plus lessons specific to the ${m==='US'?'US':'Vietnamese'} market.`; }
 /* ============================================================
    TÌM MÃ NHANH — một ô tìm cho cả cổ phiếu Mỹ, Việt Nam và ETF; mở từ nút kính lúp hoặc phím "/"
    ============================================================ */

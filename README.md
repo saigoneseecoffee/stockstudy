@@ -4,13 +4,14 @@
 
 - ~500 mã S&P 500, ~500 mã HOSE/HNX, ~200 ETF Mỹ (theo dõi theo cặp đối xứng)
 - Bộ lọc, chấm điểm, biểu đồ nến, mô hình giá, quyền chọn
-- Lộ trình học 10 cấp (105 bài có infographic, 128 câu hỏi; có quyền chọn và hợp đồng tương lai), máy tính tích sản, bài thực hành đọc BCTC
+- Lộ trình học 10 cấp (116 bài có infographic, 141 câu hỏi; chọn học theo thị trường Việt Nam, Mỹ hoặc cả hai; có quyền chọn và hợp đồng tương lai), máy tính tích sản, bài thực hành đọc BCTC
 
 ## Cấu trúc
 
 | Thư mục | Nội dung |
 |---|---|
 | `src/` | Mã nguồn chia phần (HTML, CSS, JS), bản tiếng Việt là bản gốc |
+| `src/4k1_market.js` | Tách bài học theo thị trường: bài có `mk:'VN'`/`mk:'US'` chỉ hiện khi chọn thị trường đó, bài không có `mk` là kiến thức chung |
 | `src/en/` | Bản tiếng Anh: cùng mã, chỉ khác nội dung chuỗi |
 | `i18n/` | Quy ước dịch và `tokcmp.js` kiểm tra bản Anh khớp cấu trúc mã với bản Việt (`npm i acorn`) |
 | `build.sh` | Ghép `src/` thành `la-ban-co-phieu.html` (bản đăng lên Claude) và `index.html` (bản GitHub Pages) |
