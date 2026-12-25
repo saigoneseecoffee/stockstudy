@@ -1,0 +1,758 @@
+{
+ "upd": "2026-12-25T00:43:54Z",
+ "items": [
+  {
+   "id": "us-market-1224",
+   "d": "2026-12-24",
+   "m": "US",
+   "imp": "pos",
+   "sec": [
+    "tech",
+    "semi"
+   ],
+   "tk": [
+    "NVDA"
+   ],
+   "vi": {
+    "t": "Phố Wall tăng phiên Giáng sinh: Dow +0,86% lên 50.539, S&P 500 +0,71% lên 7.430; tuần tăng thứ hai",
+    "s": "Phiên rút ngắn 24/12, S&P 500 tăng 0,71% lên 7.430,93 điểm, Dow tăng 0,86% lên 50.539,15 và Nasdaq tăng 0,63% lên 25.187,15; Dow và S&P 500 có tuần tăng thứ hai liên tiếp. Động lực là kỳ vọng 'Santa Claus rally', Mỹ – Trung gia hạn đình chiến thương mại và giá dầu giảm sau khi Trump nói chưa có kế hoạch tấn công Iran. Riêng chỉ số bán dẫn PHLX giảm 0,9% vì lo ngại luật siết xuất khẩu chip. Thị trường Mỹ nghỉ 25/12, mở lại ngày 28/12."
+   },
+   "en": {
+    "t": "Wall Street rises on Christmas Eve: Dow +0.86% to 50,539, S&P 500 +0.71% to 7,430; second weekly gain",
+    "s": "In the shortened Dec 24 session the S&P 500 rose 0.71% to 7,430.93, the Dow gained 0.86% to 50,539.15 and the Nasdaq added 0.63% to 25,187.15; the Dow and S&P 500 logged a second straight weekly gain. Drivers were Santa Claus rally hopes, the extended US–China trade truce and lower oil after Trump said he had no plans to attack Iran. The PHLX semiconductor index fell 0.9% on worries over the chip export bill. US markets are closed Dec 25 and reopen Dec 28."
+   },
+   "src": [
+    {
+     "n": "Yahoo Finance",
+     "u": "https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-24-dow-sp-500-nasdaq-santa-claus-rally-121804405.html"
+    },
+    {
+     "n": "StockTitan",
+     "u": "https://www.stocktitan.net/articles/stock-market-today-live-december-24-2026"
+    }
+   ]
+  },
+  {
+   "id": "us-chip-bill-1224",
+   "d": "2026-12-24",
+   "m": "ALL",
+   "imp": "mix",
+   "sec": [
+    "semi",
+    "mat"
+   ],
+   "tk": [
+    "AMD",
+    "AVGO",
+    "NVDA"
+   ],
+   "vi": {
+    "t": "Trump sẽ ký luật siết bán chip AI cho Trung Quốc; Bắc Kinh dọa 'biện pháp đáp trả kiên quyết'",
+    "s": "Ngày 24/12 Trump nói sẽ ký dự luật được Quốc hội thông qua với số phiếu tuyệt đối, siết xuất khẩu chip AI và thiết bị sản xuất chip sang Trung Quốc, buộc doanh nghiệp theo dõi chip để chống buôn lậu và yêu cầu đồng minh siết theo. Luật có thể làm giảm doanh số của AMD, Broadcom và ASML. Đại sứ quán Trung Quốc cảnh báo sẽ đáp trả; Reuters trước đó đưa tin Bắc Kinh cân nhắc siết rộng, thậm chí cấm xuất khẩu đất hiếm. Cổ phiếu đất hiếm Mỹ như MP Materials tăng mạnh cuối phiên, trong khi chỉ số bán dẫn giảm 0,9%."
+   },
+   "en": {
+    "t": "Trump to sign bill curbing AI chip sales to China; Beijing threatens 'resolute countermeasures'",
+    "s": "On Dec 24 Trump said he will sign the bill Congress passed unanimously, tightening exports of AI chips and chipmaking equipment to China, requiring chip tracking against smuggling and pushing allies to follow. The law could hurt sales at AMD, Broadcom and ASML. China's embassy warned of retaliation; Reuters earlier reported Beijing is weighing sweeping rare-earth export curbs, possibly a ban. US rare-earth stocks such as MP Materials rallied late, while the semiconductor index fell 0.9%."
+   },
+   "src": [
+    {
+     "n": "Korea Times",
+     "u": "https://www.koreatimes.co.kr/world/20261225/trump-to-sign-bill-restricting-chinas-access-to-ai-chips-beijing-threatens-retaliation"
+    },
+    {
+     "n": "StockTitan",
+     "u": "https://www.stocktitan.net/articles/stock-market-today-live-december-24-2026"
+    }
+   ]
+  },
+  {
+   "id": "vn-market-1224",
+   "d": "2026-12-24",
+   "m": "VN",
+   "imp": "neg",
+   "sec": [
+    "broker",
+    "re",
+    "bank"
+   ],
+   "tk": [
+    "VIC",
+    "VHM",
+    "DIG",
+    "DXG",
+    "SSI",
+    "VND",
+    "VCI",
+    "TCX"
+   ],
+   "vi": {
+    "t": "VN-Index mất 34,48 điểm (-2,15%) về 1.571,11, thủng mốc 1.600; chứng khoán và bất động sản bị bán mạnh",
+    "s": "Phiên 24/12, VN-Index giảm 34,48 điểm xuống 1.571,11, mất vùng hỗ trợ 1.580–1.600 điểm khi lực bán tăng mạnh từ khoảng 13h50; có 443 mã giảm (30 mã giảm sàn) so với 110 mã tăng. Thanh khoản HOSE khoảng 13.100 tỷ đồng. Nhóm chứng khoán giảm sâu nhất (TCX -6,59%, VND -5,47%, VCI -4,59%, SSI -4,49%), bất động sản yếu (DIG, DXG -7%, VHM -3,29%); riêng VIC và VHM lấy đi khoảng 9,62 điểm của chỉ số."
+   },
+   "en": {
+    "t": "VN-Index drops 34.48 points (-2.15%) to 1,571.11, breaks 1,600; brokers and real estate sold off",
+    "s": "On Dec 24 the VN-Index fell 34.48 points to 1,571.11, losing the 1,580–1,600 support zone as selling accelerated from about 1:50 pm; 443 stocks fell (30 limit-down) versus 110 gainers. HOSE turnover was about VND 13.1 trillion. Brokers fell hardest (TCX -6.59%, VND -5.47%, VCI -4.59%, SSI -4.49%) and real estate was weak (DIG, DXG -7%, VHM -3.29%); VIC and VHM alone shaved about 9.62 points off the index."
+   },
+   "src": [
+    {
+     "n": "Vietstock",
+     "u": "https://vietstock.vn/2026/12/nhip-dap-thi-truong-2412-hon-443-ma-giam-gia-vn-index-giam-gan-35-diem-1636-1527009.htm"
+    }
+   ]
+  },
+  {
+   "id": "vn-foreign-1224",
+   "d": "2026-12-24",
+   "m": "VN",
+   "imp": "pos",
+   "sec": [
+    "mat",
+    "tech",
+    "bank"
+   ],
+   "tk": [
+    "HPG",
+    "FPT",
+    "MBB",
+    "VCB",
+    "MSN",
+    "VIC",
+    "TCX",
+    "SHB"
+   ],
+   "vi": {
+    "t": "Khối ngoại ngược dòng mua ròng khoảng 160 tỷ đồng, gom HPG, FPT, MBB; bán TCX, SHB, VPB",
+    "s": "Dù VN-Index giảm mạnh ngày 24/12, khối ngoại vẫn mua ròng khoảng 160 tỷ đồng toàn thị trường, riêng HOSE khoảng 175 tỷ đồng. Mua ròng mạnh nhất là HPG (hơn 60 tỷ), FPT (gần 44 tỷ), MBB (gần 33 tỷ), cùng MSN, VIC và VCB. Chiều bán, TCX bị xả hơn 57 tỷ đồng; SHB, VPB, VIB, HDB bị bán ròng mỗi mã khoảng 19–29 tỷ. Dòng tiền ngoại bắt đáy ở cổ phiếu vốn hóa lớn là tín hiệu hỗ trợ cho các mã này."
+   },
+   "en": {
+    "t": "Foreign investors buck the selloff with ~VND 160 billion net buying in HPG, FPT, MBB; sell TCX, SHB, VPB",
+    "s": "Despite the steep Dec 24 drop, foreign investors were net buyers of about VND 160 billion market-wide and about VND 175 billion on HOSE. Top net buys were HPG (over 60 billion), FPT (nearly 44 billion), MBB (nearly 33 billion), plus MSN, VIC and VCB. On the sell side TCX saw over 57 billion of net selling; SHB, VPB, VIB and HDB each saw about 19–29 billion. Foreign dip-buying in large caps is a supportive sign for those names."
+   },
+   "src": [
+    {
+     "n": "Thời báo Tài chính Việt Nam",
+     "u": "https://thoibaotaichinhvietnam.vn/khoi-ngoai-mua-rong-khi-vn-index-lui-duoi-moc-1-600-diem-208989.html"
+    },
+    {
+     "n": "Vietstock",
+     "u": "https://vietstock.vn/2026/12/nhip-dap-thi-truong-2412-hon-443-ma-giam-gia-vn-index-giam-gan-35-diem-1636-1527009.htm"
+    }
+   ]
+  },
+  {
+   "id": "us-claims-1223",
+   "d": "2026-12-23",
+   "m": "US",
+   "imp": "mix",
+   "sec": [
+    "bank",
+    "retail"
+   ],
+   "tk": [],
+   "vi": {
+    "t": "Đơn xin trợ cấp thất nghiệp Mỹ giữ ở 181.000; trung bình 4 tuần thấp nhất từ năm 1969",
+    "s": "Tuần kết thúc 19/12, số đơn xin trợ cấp thất nghiệp lần đầu ở mức 181.000, không đổi và thấp hơn dự báo 190.000; trung bình 4 tuần xuống 184.500, thấp nhất từ tháng 6/1969. Số người tiếp tục nhận trợ cấp giảm còn 1,652 triệu. Thị trường lao động quá chặt cùng lạm phát PCE cao củng cố khả năng Fed tăng lãi suất tháng 1, bất lợi cho cổ phiếu nhạy lãi suất nhưng hỗ trợ tiêu dùng."
+   },
+   "en": {
+    "t": "US jobless claims hold at 181,000; four-week average lowest since 1969",
+    "s": "Initial jobless claims for the week ended Dec 19 were 181,000, unchanged and below the 190,000 forecast; the four-week average fell to 184,500, lowest since June 1969. Continuing claims dropped to 1.652 million. A very tight labor market plus hot PCE inflation strengthens the case for a January Fed hike, a headwind for rate-sensitive stocks but supportive of consumer spending."
+   },
+   "src": [
+    {
+     "n": "StockAnalysis",
+     "u": "https://stockanalysis.com/news/jobless-claims-december-23-2026/"
+    }
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "On Dec 23 the S&P 500 rose 0.82% to 7,378.44, the Dow gained 0.65% to 50,106.46 and the Nasdaq 1.14% to 25,028.96. All 11 S&P sectors rose, with tech and industrials each up 1.3%; the SOX chip index recovered 1.7% after Tuesday's 4.6% drop and the VIX fell 9.6% to 15.68. Nvidia rose about 4.3% after a New York Times report that SpaceX may buy about $250 billion of its chips in 2027; Broadcom gained 2.8% and Super Micro 5.5%. eBay (-2.8%), Expedia and CoStar (-2.5%) were the worst performers.",
+    "t": "Wall Street rebounds: S&P 500 +0.82% to 7,378, highest since Dec 3; Nvidia +4.3%, all 11 sectors up"
+   },
+   "id": "us-market-1223",
+   "imp": "pos",
+   "m": "US",
+   "sec": [
+    "tech",
+    "semi",
+    "ind"
+   ],
+   "src": [
+    {
+     "n": "TheStreet Pro",
+     "u": "https://pro.thestreet.com/stock-market-today/2026-12-23"
+    },
+    {
+     "n": "Yahoo Finance",
+     "u": "https://finance.yahoo.com/economy/policy/article/us-china-agree-to-extend-trade-truce-for-another-6-months-treasury-sec-bessent-says-215039753.html"
+    }
+   ],
+   "tk": [
+    "NVDA",
+    "AVGO",
+    "SMCI",
+    "EBAY",
+    "EXPE",
+    "CSGP"
+   ],
+   "vi": {
+    "s": "Phiên 23/12, S&P 500 tăng 0,82% lên 7.378,44 điểm, Dow +0,65% lên 50.106,46, Nasdaq +1,14% lên 25.028,96. Cả 11 ngành của S&P 500 đều tăng, công nghệ và công nghiệp cùng +1,3%; chỉ số bán dẫn SOX hồi 1,7% sau phiên mất 4,6%, VIX giảm 9,6% về 15,68. Nvidia tăng khoảng 4,3% sau tin New York Times rằng SpaceX có thể mua khoảng 250 tỷ USD chip của hãng năm 2027; Broadcom +2,8%, Super Micro +5,5%. eBay (-2,8%), Expedia và CoStar (-2,5%) giảm nhiều nhất.",
+    "t": "Phố Wall bật tăng: S&P 500 +0,82% lên 7.378, cao nhất từ 3/12; Nvidia +4,3%, cả 11 ngành đều tăng"
+   }
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "Core PCE rose 3.41% year on year in November, above the 3.3% forecast and the highest since November 2023; headline PCE was about 3.75–3.8%. Q3 GDP growth held at 4.3% annualized and initial jobless claims were just 181,000, tied for the lowest since 1969. A strong economy plus sticky inflation leaves markets pricing about an 85% chance of a January Fed hike; the 10-year yield was about 5.03%. Higher rates weigh on real estate, utilities, richly valued stocks and emerging-market inflows such as Vietnam.",
+    "t": "November core PCE up 3.4%, highest since Nov 2023; odds of a January Fed hike about 85%"
+   },
+   "id": "us-pce-gdp-1223",
+   "imp": "neg",
+   "m": "ALL",
+   "sec": [
+    "re",
+    "util",
+    "bank",
+    "tech"
+   ],
+   "src": [
+    {
+     "n": "TheStreet Pro",
+     "u": "https://pro.thestreet.com/stock-market-today/2026-12-23"
+    },
+    {
+     "n": "Invezz",
+     "u": "https://invezz.com/news/2026/12/23/evening-digest-oil-prices-slide-china-plans-rare-earth-restrictions/"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "PCE lõi tháng 11 tăng 3,41% so với cùng kỳ, cao hơn dự báo 3,3% và cao nhất từ tháng 11/2023; PCE chung khoảng 3,75–3,8%. GDP quý 3 giữ ở mức tăng 4,3% (năm hóa), đơn xin trợ cấp thất nghiệp lần đầu chỉ 181.000, ngang mức thấp nhất từ 1969. Kinh tế mạnh cộng lạm phát dai dẳng khiến thị trường đặt khoảng 85% khả năng Fed tăng lãi suất tháng 1; lợi suất 10 năm quanh 5,03%. Lãi suất cao bất lợi cho cổ phiếu bất động sản, tiện ích, cổ phiếu định giá cao và dòng vốn vào thị trường mới nổi như Việt Nam.",
+    "t": "PCE lõi tháng 11 tăng 3,4%, cao nhất từ 11/2023; xác suất Fed tăng lãi suất tháng 1 khoảng 85%"
+   }
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "Treasury Secretary Scott Bessent and Trade Representative Jamieson Greer said the US and China will extend their trade truce by six months to July 10, 2027 (it was due to expire Jan 10). The original October 2025 deal had the US easing trade restrictions while China eased critical-mineral export limits and bought more US farm goods. President Trump has not said whether he will sign or veto the AI chip export bill. The extension lowers tariff-escalation risk for Asian supply chains, including Vietnam's exports.",
+    "t": "US and China extend trade truce six months to July 10, 2027; Trump yet to sign chip bill"
+   },
+   "id": "us-china-truce-1223",
+   "imp": "pos",
+   "m": "ALL",
+   "sec": [
+    "semi",
+    "tech",
+    "agri",
+    "ind"
+   ],
+   "src": [
+    {
+     "n": "Yahoo Finance",
+     "u": "https://finance.yahoo.com/economy/policy/article/us-china-agree-to-extend-trade-truce-for-another-6-months-treasury-sec-bessent-says-215039753.html"
+    },
+    {
+     "n": "TheStreet Pro",
+     "u": "https://pro.thestreet.com/stock-market-today/2026-12-23"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "Bộ trưởng Tài chính Scott Bessent và Đại diện Thương mại Jamieson Greer thông báo Mỹ và Trung Quốc gia hạn thỏa thuận đình chiến thương mại thêm 6 tháng, đến 10/7/2027 (hạn cũ 10/1). Thỏa thuận gốc tháng 10/2025 gồm Mỹ nới hạn chế thương mại, Trung Quốc nới kiểm soát xuất khẩu khoáng sản quan trọng và mua thêm nông sản Mỹ. Tổng thống Trump vẫn chưa nói sẽ ký hay phủ quyết luật siết xuất khẩu chip AI. Gia hạn làm giảm rủi ro leo thang thuế quan cho chuỗi cung ứng châu Á, trong đó có hàng xuất khẩu Việt Nam.",
+    "t": "Mỹ – Trung gia hạn đình chiến thương mại 6 tháng đến 10/7/2027; Trump chưa ký luật siết chip"
+   }
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "On Dec 23 Brent fell 3.68% to $90.44 a barrel and WTI 3.79% to $81.14, erasing the prior day's gain. President Trump said there were no immediate plans for military action against Iran, and US crude stocks rose 828,000 barrels against an expected decline. Spot gold rose 0.25% to $3,606.48 an ounce, ending a three-session losing streak. Cooler oil eases costs for airlines and transport but weighs short term on oil stocks such as BSR and PVS.",
+    "t": "Brent drops 3.7% to $90.44 as Trump says no immediate Iran strike plan; gold rebounds to $3,606"
+   },
+   "id": "oil-1223",
+   "imp": "mix",
+   "m": "ALL",
+   "sec": [
+    "energy",
+    "ind",
+    "mat"
+   ],
+   "src": [
+    {
+     "n": "Invezz",
+     "u": "https://invezz.com/news/2026/12/23/evening-digest-oil-prices-slide-china-plans-rare-earth-restrictions/"
+    },
+    {
+     "n": "TheStreet Pro",
+     "u": "https://pro.thestreet.com/stock-market-today/2026-12-23"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "Ngày 23/12, Brent giảm 3,68% xuống 90,44 USD/thùng, WTI giảm 3,79% còn 81,14 USD, xóa mức tăng hôm trước. Tổng thống Trump nói Mỹ chưa có kế hoạch hành động quân sự ngay với Iran; tồn kho dầu thô Mỹ tăng 828.000 thùng trái dự báo giảm. Vàng giao ngay tăng 0,25% lên 3.606,48 USD/ounce, chấm dứt chuỗi 3 phiên giảm. Dầu hạ nhiệt giảm bớt áp lực chi phí cho hàng không, vận tải, nhưng bất lợi ngắn hạn cho cổ phiếu dầu khí như BSR, PVS.",
+    "t": "Dầu Brent giảm 3,7% về 90,44 USD khi Trump nói chưa có kế hoạch tấn công Iran; vàng hồi lên 3.606 USD"
+   }
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "November new home sales fell 11.1% to a 562,000 annualized pace, the lowest since September 2022, well below the 650,000 forecast and down 25.8% from a year earlier. Durable goods orders fell 1.6% (forecast -0.6%), and core capital goods had their biggest drop since February 2023. Rates above 5% are weighing on housing and business investment, a negative for homebuilder, building-materials and machinery stocks.",
+    "t": "US new home sales fall 11.1% in November to lowest since Sept 2022; durable goods orders down 1.6%"
+   },
+   "id": "us-housing-1223",
+   "imp": "neg",
+   "m": "US",
+   "sec": [
+    "re",
+    "build",
+    "ind"
+   ],
+   "src": [
+    {
+     "n": "TheStreet Pro",
+     "u": "https://pro.thestreet.com/stock-market-today/2026-12-23"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "Doanh số nhà mới tháng 11 giảm 11,1% xuống 562.000 căn (năm hóa), thấp nhất từ tháng 9/2022, thấp hơn nhiều dự báo 650.000 và giảm 25,8% so với cùng kỳ. Đơn hàng hàng lâu bền giảm 1,6% (dự báo -0,6%), hàng tư liệu sản xuất lõi giảm mạnh nhất từ tháng 2/2023. Lãi suất trên 5% đang đè nặng lên nhà ở và đầu tư doanh nghiệp, bất lợi cho cổ phiếu xây nhà, vật liệu và máy móc.",
+    "t": "Doanh số nhà mới Mỹ tháng 11 giảm 11,1%, thấp nhất từ 9/2022; đơn hàng lâu bền giảm 1,6%"
+   }
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "On Dec 23 the VN-Index fell 14 points (-0.86%) to 1,605.59, while the HNX-Index rose 1.48 points to 245.72 on its last trading day on HNX. On HOSE 219 stocks fell and 88 rose; turnover was about VND10,846 billion, below the prior session. VIC (-1.36%), VHM (-3.18%), BID and BSR (-3.42%) took more than 9.6 points off the index; banks, brokers (SSI -2.2%), oil and gas, and steel (HPG -2.82%) declined. VPL, GAS, SAB and VRE added about 2.7 points.",
+    "t": "VN-Index loses 14 points to 1,605.59, near the 1,600 mark, on thin HOSE turnover"
+   },
+   "id": "vn-market-1223",
+   "imp": "neg",
+   "m": "VN",
+   "sec": [
+    "re",
+    "bank",
+    "energy",
+    "broker",
+    "comm"
+   ],
+   "src": [
+    {
+     "n": "Vietnam+",
+     "u": "https://www.vietnamplus.vn/chung-khoan-ngay-2312-sac-do-bao-trum-vn-index-lui-sat-moc-1600-diem-post1156380.vnp"
+    },
+    {
+     "n": "CafeF",
+     "u": "https://cafef.vn/chung-khoan-ruc-lua-phien-23-12-vn-index-mat-14-diem-thanh-khoan-xuong-day-188261223155818837.chn"
+    },
+    {
+     "n": "Thời báo Tài chính Việt Nam",
+     "u": "https://thoibaotaichinhvietnam.vn/khoi-ngoai-tro-lai-ban-rong-khi-vn-index-ap-sat-1-600-diem-208935.html"
+    }
+   ],
+   "tk": [
+    "VIC",
+    "VHM",
+    "BID",
+    "BSR",
+    "VPL",
+    "GAS",
+    "SAB",
+    "VRE"
+   ],
+   "vi": {
+    "s": "Phiên 23/12, VN-Index giảm 14 điểm (-0,86%) về 1.605,59 điểm, trong khi HNX-Index tăng 1,48 điểm lên 245,72 trong ngày giao dịch cuối tại HNX. Trên HOSE 219 mã giảm, 88 mã tăng; giá trị giao dịch khoảng 10.846 tỷ đồng, thấp hơn phiên trước. VIC (-1,36%), VHM (-3,18%), BID và BSR (-3,42%) lấy đi hơn 9,6 điểm; ngân hàng, chứng khoán (SSI -2,2%), dầu khí và thép (HPG -2,82%) giảm. VPL, GAS, SAB, VRE giúp đỡ chỉ số khoảng 2,7 điểm.",
+    "t": "VN-Index mất 14 điểm về 1.605,59, sát mốc 1.600; thanh khoản HOSE xuống thấp"
+   }
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "On Dec 23 foreign investors net sold more than VND229.6 billion on HOSE and about VND20.2 billion on HNX. HDB was the top net sell at over VND158 billion, followed by VCB (38.2 bn), BSR (33.8 bn) and TCX (32.8 bn). On the buy side, MBB (over 41 bn), SHB (37.4 bn), VRE (33 bn), NVL (26.3 bn) and GAS (over 25 bn) were picked up; FPT net buying fell to just over VND10 billion from more than 90 billion in each of the prior sessions.",
+    "t": "Foreign investors return to about VND250 billion net selling, dumping VND158 billion of HDB; buy MBB, SHB, VRE"
+   },
+   "id": "vn-foreign-1223",
+   "imp": "neg",
+   "m": "VN",
+   "sec": [
+    "bank",
+    "energy",
+    "re"
+   ],
+   "src": [
+    {
+     "n": "Thời báo Tài chính Việt Nam",
+     "u": "https://thoibaotaichinhvietnam.vn/khoi-ngoai-tro-lai-ban-rong-khi-vn-index-ap-sat-1-600-diem-208935.html"
+    },
+    {
+     "n": "Vietnam+",
+     "u": "https://www.vietnamplus.vn/chung-khoan-ngay-2312-sac-do-bao-trum-vn-index-lui-sat-moc-1600-diem-post1156380.vnp"
+    }
+   ],
+   "tk": [
+    "HDB",
+    "VCB",
+    "BSR",
+    "TCX",
+    "MBB",
+    "SHB",
+    "VRE",
+    "NVL"
+   ],
+   "vi": {
+    "s": "Phiên 23/12, khối ngoại bán ròng hơn 229,6 tỷ đồng trên HOSE và khoảng 20,2 tỷ đồng trên HNX. HDB bị bán ròng mạnh nhất hơn 158 tỷ đồng, tiếp theo VCB (38,2 tỷ), BSR (33,8 tỷ), TCX (32,8 tỷ). Chiều mua, MBB (hơn 41 tỷ), SHB (37,4 tỷ), VRE (33 tỷ), NVL (26,3 tỷ) và GAS (hơn 25 tỷ) được gom; FPT chỉ còn được mua ròng hơn 10 tỷ, giảm mạnh so với hơn 90 tỷ mỗi phiên trước đó.",
+    "t": "Khối ngoại quay lại bán ròng khoảng 250 tỷ đồng, xả 158 tỷ HDB; mua MBB, SHB, VRE"
+   }
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "On Dec 23 the State Bank of Vietnam set the central rate at VND25,719 per dollar, down 3 dong from the day before; Vietcombank quoted 25,870–26,280, down 40 dong on each side. In the week of Dec 14–20 the interbank overnight rate eased to 2.16% a year, its lowest since early October. A calmer exchange rate eases some concern about foreign outflows, though US yields above 5% keep pressure on.",
+    "t": "Central rate eases 3 dong to VND25,719 per dollar; Vietcombank cuts both quotes by 40 dong"
+   },
+   "id": "vn-fx-1223",
+   "imp": "mix",
+   "m": "VN",
+   "sec": [
+    "bank"
+   ],
+   "src": [
+    {
+     "n": "Thị trường Tài chính Tiền tệ",
+     "u": "https://thitruongtaichinhtiente.vn/ngay-23-12-ty-gia-trung-tam-giam-87932.html"
+    },
+    {
+     "n": "Thời báo Ngân hàng",
+     "u": "https://thoibaonganhang.vn/sang-2212-nhnn-niem-yet-ty-gia-trung-tam-o-muc-25722-dong-192494.html"
+    }
+   ],
+   "tk": [
+    "VCB"
+   ],
+   "vi": {
+    "s": "Sáng 23/12, Ngân hàng Nhà nước niêm yết tỷ giá trung tâm 25.719 đồng/USD, giảm 3 đồng so với hôm trước; Vietcombank niêm yết 25.870 – 26.280 đồng/USD, giảm 40 đồng mỗi chiều. Trước đó, tuần 14–20/12, lãi suất qua đêm liên ngân hàng giảm còn 2,16%/năm, thấp nhất từ đầu tháng 10. Tỷ giá hạ nhiệt giúp giảm bớt lo ngại cho dòng vốn ngoại, nhưng lợi suất Mỹ trên 5% vẫn giữ áp lực.",
+    "t": "Tỷ giá trung tâm giảm 3 đồng về 25.719 đồng/USD; Vietcombank giảm 40 đồng hai chiều"
+   }
+  },
+  {
+   "d": "2026-12-23",
+   "en": {
+    "s": "As of Dec 21, 2026, system credit reached about VND21.49 quadrillion, up 15.5% from end-2025 and above the 15% target. The State Bank of Vietnam kept its policy rates unchanged and asked banks to lower deposit and lending rates, prioritizing production and priority sectors. Strong credit growth supports bank earnings, and the push for lower rates helps real estate and construction, though it may squeeze bank margins.",
+    "t": "Credit up 15.5% through Dec 21, beating 15% target; SBV holds policy rates, tells banks to cut rates"
+   },
+   "id": "vn-credit-1223",
+   "imp": "mix",
+   "m": "VN",
+   "sec": [
+    "bank",
+    "re",
+    "build"
+   ],
+   "src": [
+    {
+     "n": "Báo Tin tức (TTXVN)",
+     "u": "https://baotintuc.vn/diem-tin-kinh-te-viet-nam-noi-bat-ngay-23122026-post1413535.html"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "Đến 21/12/2026, dư nợ tín dụng toàn hệ thống đạt khoảng 21,49 triệu tỷ đồng, tăng 15,5% so với cuối 2025, vượt mục tiêu 15%. Ngân hàng Nhà nước giữ nguyên các mức lãi suất điều hành và yêu cầu ngân hàng giảm lãi suất huy động, cho vay, ưu tiên sản xuất và lĩnh vực ưu tiên. Tín dụng tăng mạnh hỗ trợ lợi nhuận ngân hàng, còn chủ trương hạ lãi suất có lợi cho bất động sản và xây dựng, dù có thể bào mòn biên lãi của ngân hàng.",
+    "t": "Tín dụng đến 21/12 tăng 15,5%, vượt mục tiêu 15%; NHNN giữ lãi suất điều hành, yêu cầu ngân hàng giảm lãi suất"
+   }
+  },
+  {
+   "d": "2026-12-22",
+   "en": {
+    "s": "S&P Global Ratings lowered Nvidia's long-term issuer rating from AA to AA- with a negative outlook, citing oversight, governance and internal-control concerns and possible export-control violations under investigation (no probe has found a violation). Nvidia shares fell 4.6% on Dec 22. CEO Jensen Huang said the company is considering leasing its AI chips instead of selling them. S&P still views Nvidia's business fundamentals as strong.",
+    "t": "S&P Global cuts Nvidia's credit rating to AA- from AA; shares fall 4.6%"
+   },
+   "id": "us-nvda-rating-1222",
+   "imp": "neg",
+   "m": "US",
+   "sec": [
+    "semi"
+   ],
+   "src": [
+    {
+     "n": "Eurasia Business News",
+     "u": "https://eurasiabusinessnews.com/2026/12/23/stock-market-today-december-22-2026-chip-export-curbs-and-nvidia-downgrade-end-wall-streets-winning-streak/"
+    }
+   ],
+   "tk": [
+    "NVDA"
+   ],
+   "vi": {
+    "s": "S&P Global Ratings hạ xếp hạng tín nhiệm dài hạn của Nvidia từ AA xuống AA-, triển vọng tiêu cực, nêu lo ngại về giám sát, quản trị, kiểm soát nội bộ và khả năng vi phạm kiểm soát xuất khẩu đang bị điều tra (chưa cuộc điều tra nào kết luận vi phạm). Cổ phiếu Nvidia giảm 4,6% trong phiên 22/12. CEO Jensen Huang cho biết công ty đang cân nhắc cho thuê chip AI thay vì bán. S&P vẫn đánh giá nền tảng kinh doanh của Nvidia mạnh.",
+    "t": "S&P Global hạ xếp hạng tín nhiệm Nvidia từ AA xuống AA-, cổ phiếu giảm 4,6%"
+   }
+  },
+  {
+   "d": "2026-12-22",
+   "en": {
+    "s": "All shares listed on HNX have their last trading day there on Dec 23, 2026 and start trading on HOSE from Dec 28, 2026. The same day, HOSE plans to place 131 stocks (31.8%) on the Prime Board and 281 on the Standard Board, based on charter capital of at least VND1 trillion, foreign room, free float and no warning status. GVR, BCM and GEE fell short on foreign room or free float; DGC and HVN are under warning and go to the Standard Board. The split may shape where foreign money focuses.",
+    "t": "HNX shares trade last on Dec 23, move to HOSE from Dec 28 as 131 stocks join new Prime Board"
+   },
+   "id": "vn-prime-hnx-hose",
+   "imp": "mix",
+   "m": "VN",
+   "sec": [
+    "other",
+    "mat",
+    "re"
+   ],
+   "src": [
+    {
+     "n": "Báo Tin tức (TTXVN)",
+     "u": "https://baotintuc.vn/diem-tin-kinh-te-viet-nam-noi-bat-ngay-22122026-post1413210.html"
+    },
+    {
+     "n": "An ninh Thủ đô",
+     "u": "https://anninhthudo.vn/nong-hose-cong-bo-ket-qua-phan-loai-du-kien-131-co-phieu-vao-bang-prime-board-post679359.antd"
+    }
+   ],
+   "tk": [
+    "GVR",
+    "BCM",
+    "GEE",
+    "DGC",
+    "HVN"
+   ],
+   "vi": {
+    "s": "Toàn bộ cổ phiếu niêm yết chuyển từ HNX sang HOSE có ngày giao dịch cuối tại HNX là 23/12/2026 và bắt đầu giao dịch tại HOSE từ 28/12/2026. Cùng ngày, HOSE dự kiến đưa 131 cổ phiếu (31,8%) vào Bảng Chính (Prime Board) và 281 mã vào Bảng Tiêu chuẩn, theo tiêu chí vốn điều lệ từ 1.000 tỷ đồng, room ngoại, free-float và không bị cảnh báo. GVR, BCM, GEE chưa đạt room ngoại hoặc free-float; DGC, HVN bị cảnh báo nên vào Bảng Tiêu chuẩn. Việc phân bảng có thể ảnh hưởng sự chú ý của dòng vốn ngoại.",
+    "t": "Cổ phiếu HNX giao dịch ngày cuối 23/12, lên HOSE từ 28/12 cùng lúc chia Bảng Chính 131 mã"
+   }
+  },
+  {
+   "d": "2026-12-21",
+   "en": {
+    "s": "Prime Minister Le Minh Hung asked the trade and industry sector to deliver at least 12% industrial production growth in 2027, export growth of 15% or more with a trade surplus, and retail sales growth of 15% or more. Ambitious targets support expectations for manufacturing, industrial-park, logistics and retail stocks, though delivery depends on US tariffs and global demand.",
+    "t": "PM sets 2027 targets: industrial output up at least 12%, exports and retail up 15% or more"
+   },
+   "id": "vn-targets-2027-1221",
+   "imp": "pos",
+   "m": "VN",
+   "sec": [
+    "ind",
+    "retail"
+   ],
+   "src": [
+    {
+     "n": "Báo Tin tức (TTXVN)",
+     "u": "https://baotintuc.vn/diem-tin-kinh-te-viet-nam-noi-bat-ngay-21122026-post1412907.html"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "Thủ tướng Lê Minh Hưng đề nghị ngành Công Thương năm 2027 đạt chỉ số sản xuất công nghiệp tăng tối thiểu 12%, xuất khẩu tăng từ 15% trở lên và phấn đấu xuất siêu, tổng mức bán lẻ tăng từ 15% trở lên. Mục tiêu tăng trưởng cao hỗ trợ kỳ vọng với cổ phiếu sản xuất, khu công nghiệp, logistics và bán lẻ, nhưng việc thực hiện còn phụ thuộc thuế quan Mỹ và nhu cầu toàn cầu.",
+    "t": "Thủ tướng đặt mục tiêu 2027: công nghiệp tăng ít nhất 12%, xuất khẩu và bán lẻ tăng từ 15%"
+   }
+  },
+  {
+   "d": "2026-12-20",
+   "en": {
+    "s": "The trade ministry estimates 2026 exports at $623–625 billion (+31.3%) and imports at about $631 billion (+38.7%), a deficit of about $7 billion. Computers, electronics and components exports reached $204.4 billion (+89.7%) on AI and data-center demand, while textiles (+1%) and footwear (+1.2%) were nearly flat. Good for logistics, ports and industrial parks, but the deficit may add pressure on the dong.",
+    "t": "Vietnam's 2026 trade estimated at $1,255B, up 34.9%; electronics boom but a ~$7B trade deficit"
+   },
+   "id": "vn-trade-1220",
+   "imp": "mix",
+   "m": "VN",
+   "sec": [
+    "tech",
+    "ind",
+    "agri"
+   ],
+   "src": [
+    {
+     "n": "Vietnam+",
+     "u": "https://www.vietnamplus.vn/xuat-nhap-khau-viet-nam-cham-moc-1255-ty-usd-trong-nam-2026-post1155778.vnp"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "Bộ Công Thương ước xuất khẩu 2026 đạt 623–625 tỷ USD (+31,3%), nhập khẩu khoảng 631 tỷ USD (+38,7%), nhập siêu khoảng 7 tỷ USD. Máy tính, điện tử, linh kiện xuất 204,4 tỷ USD (+89,7%) nhờ nhu cầu AI và trung tâm dữ liệu, trong khi dệt may (+1%) và giày dép (+1,2%) gần như đi ngang. Tin tốt cho logistics, cảng biển, khu công nghiệp; nhưng nhập siêu có thể tạo thêm áp lực lên tỷ giá.",
+    "t": "Xuất nhập khẩu Việt Nam 2026 ước 1.255 tỷ USD, tăng 34,9%; điện tử bùng nổ nhưng nhập siêu khoảng 7 tỷ"
+   }
+  },
+  {
+   "d": "2026-12-19",
+   "en": {
+    "s": "Maritime security sources said Iran struck at least eight tankers in 24 hours, the most in a single day since the war began in late February. Brent closed Dec 18 at $90.02 a barrel (+6.2% weekly) and WTI at $81.25 (+5.2%). On Dec 19 Iran's Revolutionary Guards claimed four more tankers caught fire or exploded, unconfirmed. High oil helps energy stocks but raises shipping costs, inflation and rate pressure.",
+    "t": "Iran hits eight tankers in a day near Hormuz; Brent reaches $90, up 6.2% on the week"
+   },
+   "id": "oil-hormuz-1219",
+   "imp": "mix",
+   "m": "ALL",
+   "sec": [
+    "energy",
+    "ind"
+   ],
+   "src": [
+    {
+     "n": "ANC Stock Investments",
+     "u": "https://ancstockinvestments.com/blog/2026/12/20/oil-price-biggest-weekly-gain-hormuz-tanker-attacks/"
+    },
+    {
+     "n": "Social News XYZ (IANS)",
+     "u": "https://socialnews.xyz/2026/12/20/global-rate-decisions-crude-oil-us-inflation-data-likely-to-steer-markets-next-week"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "Theo các nguồn an ninh hàng hải, Iran đánh trúng ít nhất 8 tàu dầu trong 24 giờ, nhiều nhất trong một ngày kể từ khi chiến sự bắt đầu cuối tháng 2. Brent đóng cửa 18/12 ở 90,02 USD/thùng (+6,2% trong tuần), WTI 81,25 USD (+5,2%). Ngày 19/12 Vệ binh Cách mạng Iran tuyên bố thêm 4 tàu cháy nổ nhưng chưa được xác nhận. Giá dầu cao có lợi cho cổ phiếu dầu khí nhưng làm tăng chi phí vận tải, lạm phát và áp lực lãi suất.",
+    "t": "Iran tấn công 8 tàu dầu trong một ngày ở Hormuz; Brent lên 90 USD, tăng 6,2% trong tuần"
+   }
+  },
+  {
+   "id": "vn-fert-tax-1218",
+   "d": "2026-12-18",
+   "m": "VN",
+   "imp": "pos",
+   "sec": [
+    "agri",
+    "mat"
+   ],
+   "tk": [
+    "DPM",
+    "DCM"
+   ],
+   "vi": {
+    "t": "Nghị định 448/2026: thuế xuất khẩu phân ure, supe lân và kali sulphat giảm từ 5% về 0%",
+    "s": "Theo Nghị định 448/2026/NĐ-CP ngày 18/12, thuế xuất khẩu phân ure, supe lân và kali sulphat (SOP) được giảm từ 5% xuống 0%. Việc bỏ thuế giúp doanh nghiệp phân bón tăng sức cạnh tranh khi xuất khẩu, có lợi cho các nhà sản xuất ure như Đạm Phú Mỹ (DPM) và Đạm Cà Mau (DCM)."
+   },
+   "en": {
+    "t": "Decree 448/2026 cuts export duty on urea, superphosphate and potassium sulphate from 5% to 0%",
+    "s": "Under Decree 448/2026/ND-CP dated Dec 18, export duty on urea, superphosphate and potassium sulphate (SOP) falls from 5% to 0%. Removing the duty makes Vietnamese fertilizer more competitive abroad, benefiting urea producers such as PetroVietnam Fertilizer (DPM) and Ca Mau Fertilizer (DCM)."
+   },
+   "src": [
+    {
+     "n": "Báo Tin tức",
+     "u": "https://baotintuc.vn/diem-tin-kinh-te-viet-nam-noi-bat-ngay-24122026-post1413814.html"
+    }
+   ]
+  },
+  {
+   "d": "2026-12-18",
+   "en": {
+    "s": "The BoJ raised its rate by 0.25 point to 1.5% in a 7–2 vote, effective Dec 21, and said it will keep hiking depending on the Middle East, AI and exchange rates. The dollar was near 160.8 yen. With the Fed and ECB also tightening, cheap global liquidity is shrinking, pressuring richly valued stocks.",
+    "t": "Bank of Japan lifts rates to 1.5%, highest since 1995, and signals more hikes"
+   },
+   "id": "boj-1218",
+   "imp": "mix",
+   "m": "ALL",
+   "sec": [
+    "bank",
+    "ins"
+   ],
+   "src": [
+    {
+     "n": "The Company Chronicle",
+     "u": "https://thecompanychronicle.com/story/boj-raises-rates-to-1-5-percent-7-2-vote-highest-since-1995-december-18-2026"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "BoJ nâng lãi suất 0,25 điểm lên 1,5% với tỷ lệ phiếu 7–2, hiệu lực từ 21/12, và cho biết sẽ tiếp tục tăng tùy diễn biến Trung Đông, AI và tỷ giá. Đô la quanh 160,8 yên. Cùng với Fed và ECB, các ngân hàng trung ương lớn đều đang thắt chặt, khiến dòng vốn rẻ toàn cầu thu hẹp và gây áp lực lên cổ phiếu định giá cao.",
+    "t": "Ngân hàng Trung ương Nhật tăng lãi suất lên 1,5%, cao nhất từ 1995, và báo hiệu còn tăng tiếp"
+   }
+  },
+  {
+   "d": "2026-12-15",
+   "en": {
+    "s": "Early Dec. 15 Vietnam time, General Secretary and President To Lam and President Donald Trump signed a joint statement concluding negotiations on the ART after seven formal rounds since April 2025; both sides will now complete domestic steps to sign and implement it. Per the White House, Vietnam will eliminate tariffs on substantially all US industrial and farm goods and remove non-tariff barriers, alongside Boeing deals from Sun PhuQuoc Airways ($13.2 billion) and Vietnam Airlines ($3.3 billion). The final US tariff rate on Vietnamese goods has not been published (USTR had proposed up to 35%, reducible to 20% with a deal), but the agreement lowers risk for exporters.",
+    "t": "Vietnam and US sign joint statement concluding Reciprocal Trade Agreement (ART) talks"
+   },
+   "id": "vn-art-1215",
+   "imp": "pos",
+   "m": "ALL",
+   "sec": [
+    "ind",
+    "agri",
+    "auto",
+    "health",
+    "energy",
+    "cons"
+   ],
+   "src": [
+    {
+     "n": "Vietnam+",
+     "u": "https://www.vietnamplus.vn/viet-nam-hoa-ky-ky-tuyen-bo-chung-ket-thuc-dam-phan-hiep-dinh-art-post1154770.vnp"
+    },
+    {
+     "n": "White House",
+     "u": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/"
+    }
+   ],
+   "tk": [
+    "HVN",
+    "BA"
+   ],
+   "vi": {
+    "s": "Rạng sáng 15/12 giờ Việt Nam, Tổng Bí thư, Chủ tịch nước Tô Lâm và Tổng thống Donald Trump ký Tuyên bố chung kết thúc đàm phán nội dung Hiệp định ART sau 7 phiên đàm phán chính thức từ tháng 4/2025; hai bên sẽ hoàn tất thủ tục để ký và thực thi. Theo Nhà Trắng, Việt Nam xóa thuế với hầu hết hàng công nghiệp và nông sản Mỹ, gỡ rào cản phi thuế; kèm theo là hợp đồng Boeing của Sun PhuQuoc Airways (13,2 tỷ USD) và Vietnam Airlines (3,3 tỷ USD). Mức thuế cuối cùng Mỹ áp lên hàng Việt Nam chưa được công bố (USTR từng đề xuất tối đa 35%, có thể giảm về 20% nếu có hiệp định), nhưng thỏa thuận làm giảm rủi ro cho nhóm xuất khẩu.",
+    "t": "Việt Nam – Mỹ ký Tuyên bố chung kết thúc đàm phán Hiệp định Thương mại đối ứng (ART)"
+   }
+  },
+  {
+   "d": "2026-12-09",
+   "en": {
+    "s": "The Fed raised rates for the second time in 2026 in a 12–0 vote. The median dot plot shows two more quarter-point hikes in 2027 before cuts in 2028–2029. Chair Warsh called bringing down inflation 'Job One' and said he is not focused on equity markets. Higher-for-longer rates weigh on growth-stock and real estate valuations and keep the dollar strong, a headwind for the dong and foreign inflows into Vietnam.",
+    "t": "Fed hikes 0.25 point to 4.00–4.25%, projects two more hikes in 2027"
+   },
+   "id": "fed-1209",
+   "imp": "neg",
+   "m": "ALL",
+   "sec": [
+    "bank",
+    "re",
+    "tech",
+    "build"
+   ],
+   "src": [
+    {
+     "n": "Kiplinger",
+     "u": "https://www.kiplinger.com/investing/live/december-fed-meeting-2026-updates-and-commentary"
+    },
+    {
+     "n": "Yahoo Finance",
+     "u": "https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-9-dow-sp-500-nasdaq-091741216.html"
+    }
+   ],
+   "tk": [],
+   "vi": {
+    "s": "Fed nâng lãi suất lần thứ hai trong năm 2026, biểu quyết 12–0. Biểu đồ dự phóng cho thấy trung vị thêm hai lần tăng 0,25 điểm năm 2027 trước khi giảm vào 2028–2029. Chủ tịch Warsh nói kéo lạm phát xuống là 'việc số một' và ông không tập trung vào thị trường cổ phiếu. Lãi suất cao kéo dài gây áp lực lên định giá cổ phiếu tăng trưởng, bất động sản và giữ đồng đô la mạnh, bất lợi cho tỷ giá và dòng vốn vào Việt Nam.",
+    "t": "Fed tăng lãi suất 0,25 điểm lên 4,00–4,25%, dự báo thêm hai lần tăng trong năm 2027"
+   }
+  },
+  {
+   "d": "2026-12-01",
+   "en": {
+    "s": "On Nov 27 Moody's raised Vietnam's sovereign rating from Ba2 to Ba1 with a stable outlook, one notch below investment grade. It then lifted Vietcombank, BIDV, Agribank and VietinBank to Ba1, ACB, SeABank, VPBank and Techcombank to Ba2, and upgraded counterparty risk ratings for MB, LPBank, OCB, VIB and MSB. This lowers banks' cost of foreign funding and supports foreign inflows.",
+    "t": "Moody's upgrades Vietnam to Ba1, then 13 banks; Vietnam one notch below investment grade"
+   },
+   "id": "vn-moodys-1201",
+   "imp": "pos",
+   "m": "VN",
+   "sec": [
+    "bank"
+   ],
+   "src": [
+    {
+     "n": "Thời báo Tài chính Việt Nam",
+     "u": "https://thoibaotaichinhvietnam.vn/moodys-nang-xep-hang-tin-nhiem-13-ngan-hang-viet-nam-them-loi-the-tiep-can-von-quoc-te-207804.html"
+    }
+   ],
+   "tk": [
+    "VCB",
+    "BID",
+    "CTG",
+    "ACB",
+    "SSB",
+    "VPB",
+    "TCB",
+    "MBB"
+   ],
+   "vi": {
+    "s": "Ngày 27/11, Moody's nâng xếp hạng quốc gia từ Ba2 lên Ba1, triển vọng ổn định – chỉ cách hạng đầu tư một bậc. Sau đó, Vietcombank, BIDV, Agribank, VietinBank lên Ba1; ACB, SeABank, VPBank, Techcombank lên Ba2; MB, LPBank, OCB, VIB, MSB được nâng xếp hạng rủi ro đối tác. Điều này giúp ngân hàng huy động vốn quốc tế rẻ hơn và hỗ trợ dòng vốn ngoại.",
+    "t": "Moody's nâng tín nhiệm Việt Nam lên Ba1, tiếp đó nâng hạng 13 ngân hàng; Việt Nam sát ngưỡng đầu tư"
+   }
+  }
+ ]
+}
